@@ -1,0 +1,11 @@
+{
+ "bundle": "lite28-1.0.0",
+ "demo": false,
+ "records": 300,
+ "mean_drop_top3": 0.3431398757671012,
+ "mean_drop_random3": 0.058682401019490356,
+ "ratio": 5.84740688529655,
+ "required_ratio": 2.0,
+ "passed": true,
+ "generated_at": "2026-11-30T23:15:02Z"
+}

@@ -1,0 +1,21 @@
+{
+ "name": "full41",
+ "version": "demo",
+ "feature_set": "full41",
+ "event_feature_set": "full41",
+ "demo": true,
+ "training_data": "demo stand-in (random)",
+ "trained_at": "2026-11-29T15:30:40Z",
+ "exported_at": "2026-11-29T15:30:44Z",
+ "parameters": 30261,
+ "seed": 0,
+ "epochs_run": 8,
+ "best_val_macro_f1": 0.7089705459555178,
+ "smoke": false,
+ "parity": {
+  "records": 5000,
+  "max_abs_diff": 4.5299530029296875e-06,
+  "class_agreement": 1.0
+ },
+ "model": "IDS-MTran, implemented from the paper (team code not supplied)"
+}

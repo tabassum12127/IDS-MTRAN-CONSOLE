@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data_cache/
+live/
+checkpoints/
+.idsc_key
+*.db
+reports/figures/*.png
+reference/ids_synth/*.csv
+.streamlit/secrets.toml
+training/runs/
+.DS_Store
+reference/

@@ -1,0 +1,55 @@
+{
+ "name": "full41",
+ "version": "1.0.0",
+ "feature_set": "full41",
+ "event_feature_set": "full41",
+ "demo": false,
+ "training_data": "IDS-Synth (simulated office network)",
+ "trained_at": "2026-11-30T22:04:57Z",
+ "exported_at": "2026-11-30T22:52:45Z",
+ "parameters": 108133,
+ "seed": 1,
+ "epochs_run": 14,
+ "best_val_macro_f1": 0.9487627164273855,
+ "smoke": false,
+ "parity": {
+  "records": 5000,
+  "max_abs_diff": 1.8596649169921875e-05,
+  "class_agreement": 1.0
+ },
+ "model": "IDS-MTran, implemented from the paper (team code not supplied)",
+ "config": {
+  "lr": 0.002411376873148256,
+  "weight_decay": 5.121683854150058e-06,
+  "dropout": 0.3,
+  "dim": 32,
+  "heads": 2,
+  "gamma": 0.0,
+  "class_weights": "none",
+  "batch": 128,
+  "smoothing": 0.1,
+  "cfe": true,
+  "pwp": true,
+  "transformer": true,
+  "branches": [
+   "fine",
+   "mid",
+   "macro"
+  ]
+ },
+ "seeds_trained": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "selection": "median validation macro F1 of the seeds trained, never the best on test",
+ "git_commit": "438f66a",
+ "calibration_error": {
+  "validation_before": 0.06653918514324633,
+  "validation_after": 0.005566864083111321,
+  "test_before": 0.03997095270994941,
+  "test_after": 0.05678976963961957
+ }
+}

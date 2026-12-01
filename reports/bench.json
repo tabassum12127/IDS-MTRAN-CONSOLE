@@ -1,0 +1,23 @@
+{
+ "bundle": "lite28-1.0.0",
+ "demo": false,
+ "target_rate_eps": 50.0,
+ "seconds": 30.0,
+ "events_scored": 1500,
+ "events_skipped": 0,
+ "throughput_eps": 49.97881467350187,
+ "event_to_store_latency_s": {
+  "p50": 0.06626904010772705,
+  "p95": 0.12059729099273682,
+  "max": 0.12689566612243652
+ },
+ "p95_target_s": 2.0,
+ "p95_met": true,
+ "median_model_latency_ms": 1.6775138331771207,
+ "peak_memory_mb": 384.421875,
+ "memory_target_mb": 512,
+ "memory_method": "peak resident memory of one process that ran the benchmark and rendered every page with Streamlit AppTest",
+ "machine": "Darwin arm64, Python 3.12.16",
+ "generated_at": "2026-11-30T23:05:17Z",
+ "memory_met": true
+}

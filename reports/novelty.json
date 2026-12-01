@@ -1,0 +1,54 @@
+{
+ "full41": {
+  "max_softmax": {
+   "threshold": 0.0344408310993768,
+   "validation_known_flagged_share": 0.050031075201988816,
+   "test_known_flagged_share": 0.054899128011970486,
+   "unseen_flag_rate": 0.17207446808510637,
+   "unseen_flag_rate_by_type": {
+    "fin_xmas_scan": 0.04317180616740088,
+    "http_form_bruteforce": 0.45042194092827004,
+    "http_tunnel": 0.77,
+    "ntp_amplification": 0.011509817197020988
+   }
+  },
+  "energy": {
+   "threshold": -3.8543806076049805,
+   "validation_known_flagged_share": 0.050031075201988816,
+   "test_known_flagged_share": 0.05902688199783293,
+   "unseen_flag_rate": 0.1675531914893617,
+   "unseen_flag_rate_by_type": {
+    "fin_xmas_scan": 0.04405286343612335,
+    "http_form_bruteforce": 0.4440928270042194,
+    "http_tunnel": 0.715,
+    "ntp_amplification": 0.010832769126607989
+   }
+  }
+ },
+ "lite28": {
+  "max_softmax": {
+   "threshold": 0.2111647966527003,
+   "validation_known_flagged_share": 0.050031075201988816,
+   "test_known_flagged_share": 0.050049017078582114,
+   "unseen_flag_rate": 0.05452127659574468,
+   "unseen_flag_rate_by_type": {
+    "fin_xmas_scan": 0.09955947136563877,
+    "http_form_bruteforce": 0.07172995780590717,
+    "http_tunnel": 0.105,
+    "ntp_amplification": 0.002031144211238998
+   }
+  },
+  "energy": {
+   "threshold": -3.4270026683807373,
+   "validation_known_flagged_share": 0.050031075201988816,
+   "test_known_flagged_share": 0.056034260358082656,
+   "unseen_flag_rate": 0.052393617021276595,
+   "unseen_flag_rate_by_type": {
+    "fin_xmas_scan": 0.09162995594713656,
+    "http_form_bruteforce": 0.0770042194092827,
+    "http_tunnel": 0.095,
+    "ntp_amplification": 0.0006770480704129993
+   }
+  }
+ }
+}

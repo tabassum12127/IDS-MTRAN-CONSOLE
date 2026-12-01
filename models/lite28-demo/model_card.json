@@ -1,0 +1,21 @@
+{
+ "name": "lite28",
+ "version": "demo",
+ "feature_set": "lite28",
+ "event_feature_set": "live28",
+ "demo": true,
+ "training_data": "demo stand-in (random)",
+ "trained_at": "2026-11-29T15:31:12Z",
+ "exported_at": "2026-11-29T15:31:15Z",
+ "parameters": 29445,
+ "seed": 0,
+ "epochs_run": 8,
+ "best_val_macro_f1": 0.42601492493460913,
+ "smoke": false,
+ "parity": {
+  "records": 5000,
+  "max_abs_diff": 3.993511199951172e-06,
+  "class_agreement": 1.0
+ },
+ "model": "IDS-MTran, implemented from the paper (team code not supplied)"
+}

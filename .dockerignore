@@ -1,0 +1,9 @@
+.venv
+.git
+reference
+training/runs
+checkpoints
+data_cache
+.streamlit/secrets.toml
+live
+*.db

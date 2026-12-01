@@ -1,0 +1,29 @@
+# Each folder is owned by one role (see ROLES.md). Replace the placeholders with real
+# GitHub usernames; GitHub then asks the owner to review every pull request that touches it.
+/idsc/core/        @ROLE-B-USERNAME
+/training/         @ROLE-B-USERNAME
+/models/           @ROLE-B-USERNAME
+/docs/adr/         @ROLE-B-USERNAME
+/idsc/data/        @ROLE-A-USERNAME
+/evaluation/       @ROLE-A-USERNAME
+/reports/          @ROLE-A-USERNAME
+/sample_data/replay_sample.csv  @ROLE-A-USERNAME
+/idsc/streams/     @ROLE-C-USERNAME
+/idsc/capture/     @ROLE-C-USERNAME
+/sample_data/recorded_session.jsonl  @ROLE-C-USERNAME
+/app.py            @ROLE-D-USERNAME
+/idsc/service/     @ROLE-D-USERNAME
+/idsc/store/       @ROLE-D-USERNAME
+/tools/            @ROLE-D-USERNAME
+/tests/            @ROLE-D-USERNAME
+/deploy/           @ROLE-D-USERNAME
+/.github/          @ROLE-D-USERNAME
+/requirements*.txt @ROLE-D-USERNAME
+/idsc/ui/          @ROLE-E-USERNAME
+/.streamlit/       @ROLE-E-USERNAME
+/docs/design.md    @ROLE-E-USERNAME
+/docs/user_guide.md @ROLE-E-USERNAME
+/docs/demo_script.md @ROLE-E-USERNAME
+/README.md         @ROLE-E-USERNAME
+/HOW_TO_SETUP.md   @ROLE-E-USERNAME
+/ROLES.md          @ROLE-E-USERNAME

@@ -1,0 +1,236 @@
+{
+ "full41": {
+  "feature_set": "full41",
+  "protocol": "Same budget as the search (25% training sample, seeds 0 to 2). Each variant changes one thing in the chosen configuration. Validation numbers only; the test numbers are added by evaluation/final_report.py.",
+  "variants": {
+   "full_model": {
+    "change": {},
+    "parameters": 108133,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-full_model-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-full_model-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-full_model-seed2.pt"
+    ],
+    "macro_f1": 0.9343937867461908,
+    "recall_r2l": 0.8867243867243867,
+    "recall_u2r": 0.8333333333333334,
+    "ece_before": 0.0507683132607429,
+    "ece_after": 0.006314278012377353,
+    "macro_f1_sd": 0.0019773261207763153,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8693571204321816,
+     "macro_f1_sd": 0.016320182388488196,
+     "recall_r2l": 0.7853479853479853,
+     "recall_u2r": 0.5443037974683544
+    }
+   },
+   "no_cfe": {
+    "change": {
+     "cfe": false
+    },
+    "parameters": 95461,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-no_cfe-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-no_cfe-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-no_cfe-seed2.pt"
+    ],
+    "macro_f1": 0.94004656422009,
+    "recall_r2l": 0.8961038961038961,
+    "recall_u2r": 0.8333333333333334,
+    "ece_before": 0.02817668315933143,
+    "ece_after": 0.005263960447867995,
+    "macro_f1_sd": 0.003465779866227388,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8713267593059669,
+     "macro_f1_sd": 0.005827254944631262,
+     "recall_r2l": 0.8625641025641025,
+     "recall_u2r": 0.4746835443037975
+    }
+   },
+   "no_pwp": {
+    "change": {
+     "pwp": false
+    },
+    "parameters": 107173,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-no_pwp-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-no_pwp-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-no_pwp-seed2.pt"
+    ],
+    "macro_f1": 0.9341110138931086,
+    "recall_r2l": 0.9054834054834054,
+    "recall_u2r": 0.8134328358208954,
+    "ece_before": 0.05350191429212232,
+    "ece_after": 0.005098808240415809,
+    "macro_f1_sd": 0.008028281830165029,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8617720494939326,
+     "macro_f1_sd": 0.016029192106689297,
+     "recall_r2l": 0.8153846153846155,
+     "recall_u2r": 0.5119549929676511
+    }
+   },
+   "fine_only": {
+    "change": {
+     "branches": [
+      "fine"
+     ]
+    },
+    "parameters": 28613,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-fine_only-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-fine_only-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-fine_only-seed2.pt"
+    ],
+    "macro_f1": 0.9016941705218091,
+    "recall_r2l": 0.8492063492063492,
+    "recall_u2r": 0.8034825870646767,
+    "ece_before": 0.034619438427861034,
+    "ece_after": 0.012589853642097257,
+    "macro_f1_sd": 0.013626445970178914,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8553983050235238,
+     "macro_f1_sd": 0.024893813410281844,
+     "recall_r2l": 0.8647619047619047,
+     "recall_u2r": 0.5766526019690578
+    }
+   },
+   "mid_only": {
+    "change": {
+     "branches": [
+      "mid"
+     ]
+    },
+    "parameters": 28869,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-mid_only-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-mid_only-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-mid_only-seed2.pt"
+    ],
+    "macro_f1": 0.9290818145013274,
+    "recall_r2l": 0.886002886002886,
+    "recall_u2r": 0.8134328358208954,
+    "ece_before": 0.03133737536954417,
+    "ece_after": 0.008188270869910686,
+    "macro_f1_sd": 0.005547484483943141,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8659072489931976,
+     "macro_f1_sd": 0.023200796152679625,
+     "recall_r2l": 0.7638095238095238,
+     "recall_u2r": 0.5225035161744023
+    }
+   },
+   "macro_only": {
+    "change": {
+     "branches": [
+      "macro"
+     ]
+    },
+    "parameters": 38117,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-macro_only-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-macro_only-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-macro_only-seed2.pt"
+    ],
+    "macro_f1": 0.9379097549131017,
+    "recall_r2l": 0.9126984126984127,
+    "recall_u2r": 0.8383084577114427,
+    "ece_before": 0.03691222912699516,
+    "ece_after": 0.0068429463030325105,
+    "macro_f1_sd": 0.0004524179129722733,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8706460413301395,
+     "macro_f1_sd": 0.012813636449087874,
+     "recall_r2l": 0.8218315018315018,
+     "recall_u2r": 0.5028129395218003
+    }
+   },
+   "cnn_only": {
+    "change": {
+     "transformer": false
+    },
+    "parameters": 31909,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-cnn_only-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-cnn_only-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-cnn_only-seed2.pt"
+    ],
+    "macro_f1": 0.9271725612939458,
+    "recall_r2l": 0.8795093795093795,
+    "recall_u2r": 0.7835820895522388,
+    "ece_before": 0.05103425351296933,
+    "ece_after": 0.004061207059857364,
+    "macro_f1_sd": 0.0037275899389037,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8614226998936697,
+     "macro_f1_sd": 0.005850866853675055,
+     "recall_r2l": 0.8244688644688645,
+     "recall_u2r": 0.4781997187060478
+    }
+   },
+   "with_focal": {
+    "change": {
+     "gamma": 2.0
+    },
+    "parameters": 108133,
+    "checkpoints": [
+     "training/runs/checkpoints/full41-ablate-with_focal-seed0.pt",
+     "training/runs/checkpoints/full41-ablate-with_focal-seed1.pt",
+     "training/runs/checkpoints/full41-ablate-with_focal-seed2.pt"
+    ],
+    "macro_f1": 0.9304641286741561,
+    "recall_r2l": 0.8492063492063492,
+    "recall_u2r": 0.8333333333333334,
+    "ece_before": 0.2099690388113924,
+    "ece_after": 0.012439972116159858,
+    "macro_f1_sd": 0.00842767034458019,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "test": {
+     "macro_f1": 0.8592383948650747,
+     "macro_f1_sd": 0.02704853902531479,
+     "recall_r2l": 0.7515018315018315,
+     "recall_u2r": 0.5
+    }
+   }
+  }
+ }
+}

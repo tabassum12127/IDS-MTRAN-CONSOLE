@@ -1,0 +1,7 @@
+# Hosted app only. Each line says why it is here.
+streamlit==1.67.0      # the web app framework; also brings altair for charts
+altair==6.3.0          # charts; pinned because pages import it directly
+onnxruntime==1.32.0    # runs the exported model without PyTorch
+numpy==2.5.5           # arrays for preprocessing, calibration and drift
+pandas==3.1.1          # tables on the pages and CSV reading in data/
+dpkt==1.9.8            # pure-Python packet parsing for PCAP upload and live capture

@@ -1,0 +1,17 @@
+# Render host (free web service, 512 MB). Render reads this file from the repository root
+# when you choose New, Blueprint. See HOW_TO_SETUP.md, step 7.
+services:
+  - type: web
+    name: ids-mtran-console
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: IDSC_HOSTED
+        value: "1"
+      - key: IDSC_ADMINS          # admin:scrypt$... from python -m idsc.auth.hash
+        sync: false               # Render asks for the value; it never lives in the repository
+    numInstances: 1               # the Range hub lives in the process: one instance only

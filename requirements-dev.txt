@@ -1,0 +1,6 @@
+# Development and CI: the hosted set plus test and lint tools.
+-r requirements.txt
+pytest==9.2.0          # test runner
+ruff==0.17.6           # lint and format with one config
+playwright==1.65.2     # browser tests of the effects layer (then: python -m playwright install chromium)
+scikit-learn==1.9.1    # random forest and gradient boosting baselines in evaluation/

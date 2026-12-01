@@ -1,0 +1,444 @@
+/* IDS-MTran Console. The only custom stylesheet. Few Streamlit selectors on purpose:
+   Streamlit's internals change between versions. Colour tokens come from theme.py,
+   motion tokens are below and documented in docs/motion.md. */
+
+:root {
+  --idsc-dur-fast: 120ms;
+  --idsc-dur-base: 220ms;
+  --idsc-dur-slow: 340ms;
+  --idsc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --idsc-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Critically damped spring sampled to 17 points: settles in about 400 ms, no overshoot. */
+  --idsc-spring: linear(0, 0.08, 0.238, 0.406, 0.554, 0.674, 0.767, 0.835, 0.885, 0.921, 0.946,
+    0.963, 0.975, 0.983, 0.989, 0.992, 1);
+}
+
+/* The grid canvas (grid.js) sits behind the app, so the app shell is transparent over the page
+   colour. Without it, a static CSS grid stands in. */
+html, body { background-color: var(--idsc-bg); }
+.stApp { background: transparent; }
+html:not(.idsc-fx-on) body {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--idsc-grid) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--idsc-grid) 7%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+header[data-testid="stHeader"] { background: var(--idsc-glass); }
+@supports (backdrop-filter: blur(1px)) {
+  header[data-testid="stHeader"] { backdrop-filter: blur(18px) saturate(150%); }
+}
+
+body { font-variant-numeric: tabular-nums; }
+/* Content stays centred and readable; above about 1600 px it may widen a little. */
+.block-container { padding-top: 3.5rem; max-width: clamp(1240px, 70vw, 1760px);
+  padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+html, body { overflow-x: hidden; }
+/* Wide and 4K screens: scale the whole content uniformly, so text, controls and the viewport
+   keep their proportions. */
+@media (min-width: 2400px) { .block-container { zoom: 1.3; } }
+@media (min-width: 3400px) { .block-container { zoom: 1.6; } }
+/* Focus appears instantly: it follows the keyboard, which is never animated. */
+:focus-visible { outline: 2px solid var(--idsc-teal); outline-offset: 2px; }
+
+/* Status bar: translucent, sticky under the top navigation. */
+/* Sticky goes on Streamlit's wrapper: the keyed container is only as tall as itself. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-idsc-status) { position: sticky; top: 3.5rem; z-index: 50; }
+.st-key-idsc-status {
+  background: var(--idsc-surface);
+  border-bottom: 1px solid var(--idsc-hairline);
+  margin: 0 -1rem; padding: 0 1rem;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .st-key-idsc-status { background: var(--idsc-glass); backdrop-filter: blur(18px) saturate(160%); }
+}
+/* The Field's mount point renders nothing visible. */
+.st-key-idsc-status [data-testid="stElementContainer"]:has(.st-key-idsc-fx),
+.st-key-idsc-fx, [data-testid="stLayoutWrapper"]:has(> .st-key-idsc-fx) { display: none; }
+.idsc-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px;
+  font-size: 13px; color: var(--idsc-muted); }
+.idsc-status b { color: var(--idsc-ink); font-weight: 600; }
+.idsc-status .brand { color: var(--idsc-ink); font-weight: 600; letter-spacing: -0.01em; margin-right: 8px; }
+.idsc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+  background: var(--idsc-muted); vertical-align: 0; }
+.idsc-dot.running { background: var(--idsc-teal); box-shadow: 0 0 0 3px var(--idsc-teal-soft); }
+.idsc-dot.error { background: var(--idsc-coral); }
+.idsc-demo { margin-left: auto; background: var(--idsc-coral-soft); color: var(--idsc-coral);
+  font-weight: 700; letter-spacing: 0.04em; font-size: 12px; padding: 4px 10px; border-radius: 6px; }
+/* Effects chip: Python writes "Effects limited"; fx.js replaces it with the live control. */
+.idsc-fx-slot { display: contents; }
+.idsc-fx-slot .fallback, .idsc-fx-control { font-size: 12px; color: var(--idsc-muted); display: inline-flex;
+  align-items: center; gap: 6px; }
+.idsc-fx-slot select { font: inherit; color: var(--idsc-ink); background: transparent; cursor: pointer;
+  border: 1px solid var(--idsc-hairline); border-radius: 6px; padding: 2px 4px; }
+html.idsc-fx-on .idsc-fx-slot > .fallback { display: none; }
+
+@media (max-width: 640px) { .idsc-status .brand { display: none; } .idsc-status { gap: 4px 12px; } }
+
+/* Glass surfaces: a translucent card over the Field with a 1 px inner highlight on the top edge. */
+.idsc-kpis, .idsc-card {
+  background: var(--idsc-surface);
+  box-shadow: inset 0 1px 0 var(--idsc-rim);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .idsc-kpis, .idsc-card { background: var(--idsc-card); backdrop-filter: blur(14px) saturate(140%); }
+}
+
+/* KPI strip. */
+.idsc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: 1px solid var(--idsc-hairline); border-radius: 12px; }
+.idsc-kpi { position: relative; padding: 16px 16px 14px; border-left: 1px solid var(--idsc-hairline); }
+.idsc-kpi:first-child { border-left: 0; }
+.idsc-kpi .label { font-size: 12px; color: var(--idsc-muted); letter-spacing: 0.01em; }
+.idsc-kpi .value { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em;
+  color: var(--idsc-ink); margin-top: 4px; }
+.idsc-kpi .value small { font-size: 15px; font-weight: 500; color: var(--idsc-muted); letter-spacing: 0; }
+.idsc-kpi.warn .value { color: var(--idsc-coral); }
+/* Glow that fx.js fades when an alert particle lands on the tile. */
+.idsc-kpi::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--idsc-coral) 22%, transparent), transparent 70%); }
+/* Odometer digits for the Alerts counter. */
+.idsc-odo { display: inline-block; height: 1.1em; overflow: hidden; vertical-align: top; }
+.idsc-odo .col { display: flex; flex-direction: column; }
+.idsc-odo .col > span { height: 1.1em; line-height: 1.1; }
+@media (max-width: 640px) {
+  .idsc-kpi { border-left: 0; border-top: 1px solid var(--idsc-hairline); }
+  .idsc-kpi .value { font-size: 28px; }
+}
+
+/* Pulse strip: the signature. Attack score of the last 300 events. The bars are the fallback;
+   fx.js draws the same scores as a scrolling curve on a canvas and hides them. */
+.idsc-pulse { margin-top: 8px; }
+.idsc-pulse .strip { position: relative; display: flex; align-items: flex-end; height: 44px;
+  padding: 0 1px; border-radius: 8px; background: var(--idsc-bar-bg); overflow: hidden; }
+.idsc-pulse .strip i { flex: 1; min-width: 0; background: var(--idsc-teal); opacity: 0.85;
+  border-radius: 1px 1px 0 0; }
+.idsc-pulse .strip i.hot { background: var(--idsc-coral); opacity: 1; }
+.idsc-pulse .strip b { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--idsc-muted); }
+.idsc-pulse .strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.idsc-pulse .strip.fx-ready > i, .idsc-pulse .strip.fx-ready > b { visibility: hidden; }
+.idsc-pulse .cap { display: flex; justify-content: space-between; font-size: 12px;
+  color: var(--idsc-muted); margin-top: 4px; }
+
+/* Feed. Row entrances and alert blooms are run by fx.js, which gates them by rate. */
+.idsc-feed { list-style: none; margin: 0; padding: 4px 12px; border: 1px solid var(--idsc-hairline);
+  border-radius: 12px; background: var(--idsc-surface); box-shadow: inset 0 1px 0 var(--idsc-rim); }
+@supports (backdrop-filter: blur(1px)) {
+  .idsc-feed { background: var(--idsc-card); backdrop-filter: blur(14px) saturate(140%); }
+}
+.idsc-feed li:last-child { border-bottom: 0; }
+.idsc-feed li { position: relative; display: grid; align-items: center; gap: 12px; padding: 8px 4px;
+  grid-template-columns: 76px 92px 80px minmax(80px, 1fr) 44px 96px 92px; margin: 0;
+  border-bottom: 1px solid var(--idsc-hairline); font-size: 13px; color: var(--idsc-ink); isolation: isolate; }
+.idsc-feed li::after { content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: var(--idsc-coral-soft); box-shadow: inset 0 0 0 1px var(--idsc-coral); border-radius: 6px; z-index: -1; }
+.idsc-feed time, .idsc-mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px;
+  color: var(--idsc-muted); }
+.idsc-badge { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--idsc-muted);
+  border: 1px solid var(--idsc-hairline); border-radius: 6px; padding: 1px 6px; justify-self: start; }
+.idsc-badge.unvalidated { color: var(--idsc-coral); border-color: currentColor; }
+.idsc-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; justify-self: start; }
+.idsc-pill::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.idsc-bar { height: 6px; border-radius: 3px; background: var(--idsc-bar-bg); overflow: hidden; }
+.idsc-bar i { display: block; height: 100%; background: var(--idsc-teal); border-radius: 3px; }
+.idsc-bar i.hot { background: var(--idsc-coral); }
+.idsc-score { text-align: right; }
+.idsc-tag { font-size: 11px; font-weight: 600; color: var(--idsc-coral); }
+.idsc-truth.ok { color: var(--idsc-teal); }
+.idsc-truth.miss { color: var(--idsc-coral); }
+@media (max-width: 720px) {
+  .idsc-feed li { grid-template-columns: 64px 1fr 44px; row-gap: 4px; }
+  .idsc-feed li .idsc-bar, .idsc-feed li .idsc-badge { display: none; }
+}
+
+/* HTML bar charts (occlusion, PSI). Bars are full width and scaled, so they can settle on the
+   compositor: fx.js springs each bar from its previous scale. */
+.idsc-hbars { display: grid; gap: 6px; font-size: 12px; color: var(--idsc-ink); }
+.idsc-hbars .row { display: grid; grid-template-columns: minmax(96px, 34%) 1fr 48px; align-items: center; gap: 10px; }
+.idsc-hbars .name { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: var(--idsc-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idsc-hbars .track { position: relative; display: grid; gap: 3px; }
+.idsc-hbars .track i { display: block; height: 8px; border-radius: 3px; background: var(--c, var(--idsc-teal));
+  transform-origin: left center; }
+.idsc-hbars .track u { position: absolute; top: -3px; bottom: -3px; border-left: 1px dashed var(--idsc-coral); }
+.idsc-hbars .num { text-align: right; }
+.idsc-hbars .axis { font-size: 12px; color: var(--idsc-muted); display: flex; gap: 16px; flex-wrap: wrap; }
+.idsc-hbars .axis span.note::before { display: none; }
+.idsc-hbars .axis span::before { content: ""; display: inline-block; width: 10px; height: 10px;
+  border-radius: 3px; margin-right: 6px; background: var(--c); vertical-align: -1px; }
+
+/* Cards, empty states and banners. */
+.idsc-card { border: 1px solid var(--idsc-hairline); border-radius: 12px; padding: 16px 20px;
+  font-size: 14px; line-height: 1.55; color: var(--idsc-ink); }
+.idsc-card h4 { margin: 0 0 8px; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+.idsc-card p, .idsc-card ul { margin: 0 0 8px; color: var(--idsc-muted); }
+.idsc-empty { text-align: center; padding: 40px 16px; color: var(--idsc-muted); font-size: 14px;
+  border: 1px dashed var(--idsc-hairline); border-radius: 12px; background: var(--idsc-glass); }
+.idsc-empty b { display: block; color: var(--idsc-ink); font-size: 15px; margin-bottom: 4px; }
+.idsc-banner { border-radius: 10px; padding: 12px 16px; font-size: 14px; background: var(--idsc-coral-soft);
+  color: var(--idsc-ink); border-left: 3px solid var(--idsc-coral); }
+.idsc-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--idsc-ink); }
+.idsc-table th { text-align: left; font-weight: 500; color: var(--idsc-muted); font-size: 12px; }
+.idsc-table th, .idsc-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--idsc-hairline); }
+.idsc-table td.num { text-align: right; }
+.idsc-eyebrow { font-size: 12px; color: var(--idsc-muted); letter-spacing: 0.02em; margin-bottom: 4px; }
+h1 { font-size: 28px !important; letter-spacing: -0.02em; font-weight: 650 !important; }
+
+/* Press feedback on every pressable control: a small scale on pointer-down, nothing on hover.
+   Colour changes from Streamlit's own states cross-fade over the same short time. */
+.stButton button, .stDownloadButton button, [data-testid="stPopoverButton"], [data-testid="stButtonGroup"] button {
+  transition: transform var(--idsc-dur-fast) var(--idsc-ease-out),
+    background-color var(--idsc-dur-fast) ease, border-color var(--idsc-dur-fast) ease,
+    color var(--idsc-dur-fast) ease;
+}
+.stButton button:active:not(:disabled), .stDownloadButton button:active:not(:disabled),
+[data-testid="stPopoverButton"]:active:not(:disabled), [data-testid="stButtonGroup"] button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+/* Dark ink on the bright dark-theme teal: white on #5CC8BF fails contrast. */
+[data-testid="stBaseButton-primary"] { color: var(--idsc-on-primary); }
+
+/* Source selector: fx.js adds one thumb behind the buttons and slides it to the chosen one. */
+.idsc-thumb-host { position: relative; isolation: isolate; }
+.idsc-thumb { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; border-radius: 8px;
+  border: 1px solid var(--idsc-teal); background: color-mix(in srgb, var(--idsc-teal) 12%, transparent);
+  transform-origin: left center; }
+.idsc-thumb-host > button { background: transparent !important; }
+.idsc-thumb-host > button[data-selected="true"] { border-color: transparent !important; }
+
+.idsc-fxdebug { position: fixed; right: 12px; bottom: 12px; z-index: 60; pointer-events: none;
+  font: 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--idsc-ink); padding: 6px 10px;
+  border-radius: 8px; background: var(--idsc-glass); border: 1px solid var(--idsc-hairline); white-space: pre; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stButton button:active:not(:disabled), .stDownloadButton button:active:not(:disabled),
+  [data-testid="stPopoverButton"]:active:not(:disabled), [data-testid="stButtonGroup"] button:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .st-key-idsc-status, header[data-testid="stHeader"] { background: var(--idsc-surface); backdrop-filter: none; }
+  .idsc-kpis, .idsc-card, .idsc-feed { background: var(--idsc-surface); backdrop-filter: none; }
+}
+
+
+/* ---------- Touch targets: every pressable control is at least 44 px tall ---------- */
+.stButton button, .stDownloadButton button, .stFormSubmitButton button, [data-testid="stPopoverButton"],
+[data-testid="stButtonGroup"] button, .idsc-vp button, .idsc-vp summary, [data-testid="stExpander"] summary,
+.idsc-fx-control select { min-height: 44px; }
+[data-testid="stButtonGroup"] button { min-width: 44px; }
+
+/* ---------- Sign in, roles and notices ---------- */
+.idsc-who { color: var(--idsc-ink); font-weight: 600; }
+.idsc-who small { font-weight: 500; color: var(--idsc-muted); margin-left: 4px; }
+.idsc-sim { color: var(--idsc-coral); font-weight: 600; }
+.idsc-lede { font-size: 16px; color: var(--idsc-muted); max-width: 62ch; margin: 0 0 8px; }
+.st-key-idsc-login { max-width: 520px; }
+.st-key-idsc-account { margin-top: -6px; }
+.idsc-unseen { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; color: var(--idsc-coral);
+  border: 1px solid currentColor; border-radius: 6px; padding: 1px 6px; margin-left: 8px; vertical-align: 2px; }
+p.idsc-unseen { margin: 0 0 8px; }
+.idsc-code { font-size: 15px; color: var(--idsc-muted); margin: 4px 0; }
+.idsc-code b { font: 600 22px ui-monospace, "SF Mono", Menlo, monospace; color: var(--idsc-ink); letter-spacing: 0.12em; margin-left: 8px; }
+.idsc-capacity { height: 6px; border-radius: 3px; background: var(--idsc-bar-bg); overflow: hidden; margin: 8px 0; }
+.idsc-capacity i { display: block; height: 100%; background: var(--idsc-teal); transform-origin: left; }
+.idsc-ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--idsc-teal) calc(var(--p) * 1turn), var(--idsc-bar-bg) 0); }
+.idsc-ring span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 13px;
+  font-weight: 600; background: var(--idsc-surface); color: var(--idsc-ink); }
+.idsc-about p { margin: 0 0 6px; color: var(--idsc-muted); font-size: 14px; line-height: 1.55; }
+.idsc-about b { color: var(--idsc-ink); }
+.idsc-flight { position: fixed; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; z-index: 45;
+  pointer-events: none; background: var(--c); box-shadow: 0 0 12px var(--c); }
+
+/* ---------- Stream Viewport ---------- */
+.idsc-vp-slot { margin: 8px 0 16px; }
+.idsc-vp-slot.adopted > .idsc-vp-fallback { display: none; }
+.idsc-vp-fallback { font-size: 13px; color: var(--idsc-muted); }
+.idsc-vp { --idsc-ring: color-mix(in srgb, var(--idsc-teal) 55%, transparent); container-type: inline-size;
+  position: relative; border-radius: 16px; border: 1px solid var(--idsc-hairline); padding: 10px 12px 12px;
+  background: var(--idsc-surface);
+  box-shadow: inset 0 1px 0 var(--idsc-rim), 0 1px 0 color-mix(in srgb, var(--idsc-ink) 4%, transparent),
+    0 18px 40px -24px color-mix(in srgb, var(--idsc-ink) 30%, transparent); }
+@supports (backdrop-filter: blur(1px)) {
+  .idsc-vp { background: var(--idsc-card); backdrop-filter: blur(16px) saturate(150%); }
+}
+.idsc-vp:fullscreen { padding: 16px; background: var(--idsc-bg); }
+.vp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; color: var(--idsc-muted); }
+.vp-title { color: var(--idsc-ink); font-size: 15px; }
+.vp-tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.vp-speed { display: inline-flex; }
+.vp-speed .vp-btn { border-radius: 0; margin-left: -1px; }
+.vp-speed .vp-btn:first-child { border-radius: 8px 0 0 8px; }
+.vp-speed .vp-btn:last-child { border-radius: 0 8px 8px 0; }
+.vp-btn, .vp-chip, .vp-origin { font: inherit; font-size: 13px; color: var(--idsc-ink); cursor: pointer; background: transparent;
+  border: 1px solid var(--idsc-hairline); border-radius: 8px; padding: 0 12px; min-height: 44px;
+  transition: transform var(--idsc-dur-fast) var(--idsc-ease-out), background-color var(--idsc-dur-fast) ease, opacity var(--idsc-dur-slow) ease; }
+.vp-btn:active, .vp-chip:active, .vp-origin:active { transform: scale(0.97); }
+.vp-btn.on, .vp-btn[aria-pressed="true"] { background: var(--idsc-teal-soft); border-color: var(--idsc-teal); }
+.vp-rewind { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--idsc-muted); margin-top: 6px; }
+.vp-rewind input { width: min(320px, 60vw); min-height: 44px; accent-color: var(--idsc-teal); }
+.vp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.vp-chip { display: inline-flex; align-items: center; gap: 6px; }
+.vp-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--idsc-teal)); }
+.vp-chip.off, .vp-origin.off { opacity: 0.45; text-decoration: line-through; }
+.vp-body { display: grid; grid-template-columns: 1fr 220px; gap: 12px; }
+.vp-stage { position: relative; height: clamp(320px, min(56vh, 56.25cqw), 720px); border-radius: 12px; overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 55%, color-mix(in srgb, var(--idsc-ink) 7%, transparent));
+  box-shadow: inset 0 0 0 1px var(--idsc-hairline), inset 0 1px 0 var(--idsc-rim); }
+.vp-stage canvas { position: absolute; inset: 0; }
+.vp-origins { position: absolute; left: 8px; top: 8px; bottom: 8px; width: 13%; min-width: 92px; display: flex; flex-direction: column;
+  justify-content: center; gap: 6px; z-index: 2; }
+.vp-origin { font-size: 12px; padding: 0 8px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--idsc-surface); }
+.vp-origin.kind-attacker { border-color: var(--idsc-coral); }
+.vp-origin { position: relative; overflow: visible; }
+.vp-origin::after { content: ""; position: absolute; inset: -3px; border-radius: 10px; border: 2px solid var(--idsc-ring); opacity: 0; pointer-events: none; }
+.vp-origin.idle { opacity: 0.4; }
+.vp-bins { position: absolute; right: 8px; top: 8px; bottom: 8px; width: 17%; min-width: 120px; margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; z-index: 2; }
+.vp-bin { display: grid; grid-template-columns: 10px 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 2px 6px;
+  font-size: 12px; padding: 4px 8px; border-radius: 8px; background: var(--idsc-surface); border: 1px solid var(--idsc-hairline);
+  transform-origin: left center; }
+.vp-bin .sw { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.vp-bin .n { font-weight: 600; color: var(--idsc-ink); }
+.vp-bin .share { grid-column: 1 / 3; height: 3px; background: var(--idsc-bar-bg); border-radius: 2px; overflow: hidden; }
+.vp-bin .share i { display: block; height: 100%; background: var(--c); transform-origin: left; transform: scaleX(0); }
+.vp-bin .spark { width: 60px; height: 14px; }
+.bin-normal { --c: var(--idsc-teal); } .bin-dos { --c: var(--idsc-c-dos); } .bin-probe { --c: var(--idsc-c-probe); }
+.bin-r2l { --c: var(--idsc-c-r2l); } .bin-u2r { --c: var(--idsc-c-u2r); } .bin-unfamiliar { --c: var(--idsc-hl); }
+.vp-bin.bin-unfamiliar .sw { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
+.vp-lanes span { position: absolute; left: 0; top: 0; font: 11px ui-monospace, "SF Mono", Menlo, monospace; color: var(--idsc-muted);
+  white-space: nowrap; transform-origin: left top; pointer-events: none; }
+.vp-bandlabel { position: absolute; left: 0; top: 0; font-size: 11px; color: var(--idsc-muted); letter-spacing: 0.04em; }
+.vp-axis { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 11px; color: var(--idsc-muted); white-space: nowrap; }
+.vp-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--idsc-muted); pointer-events: none; padding: 0 30%; text-align: center; }
+.vp-tip { position: absolute; left: 0; top: 0; z-index: 5; width: 210px; padding: 8px 10px; border-radius: 10px; font-size: 12px;
+  background: var(--idsc-surface); border: 1px solid var(--idsc-hairline); color: var(--idsc-ink); pointer-events: none;
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--idsc-ink) 40%, transparent); }
+.vp-tip dl, .vp-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+.vp-tip dt, .vp-card dt { color: var(--idsc-muted); }
+.vp-tip dd, .vp-card dd { margin: 0; overflow-wrap: anywhere; }
+.vp-card { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--idsc-hairline); font-size: 13px;
+  background: var(--idsc-surface); color: var(--idsc-ink); }
+.vp-close { float: right; }
+.vp-why p { margin: 8px 0 4px; color: var(--idsc-muted); }
+.vp-probs, .vp-top { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.vp-probs li { display: grid; grid-template-columns: 70px 1fr 44px; align-items: center; gap: 8px; }
+.vp-probs i { height: 6px; border-radius: 3px; background: var(--c); transform-origin: left; }
+.vp-top li { display: flex; justify-content: space-between; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.vp-legend { font-size: 12px; color: var(--idsc-muted); align-self: start; }
+.vp-legend summary { cursor: pointer; color: var(--idsc-ink); font-weight: 600; display: flex; align-items: center; }
+.vp-legend ul { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.vp-legend li { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 6px; }
+.vp-legend p, .vp-legend li { margin: 4px 0; line-height: 1.45; font-size: 12px; }
+.vp-l-lead { color: var(--idsc-ink); font-weight: 600; }
+.lg { display: inline-block; width: 16px; height: 16px; border-radius: 50%; justify-self: center; }
+.lg.dot.normal { width: 8px; height: 8px; background: var(--idsc-teal); }
+.lg.dot.attack { width: 9px; height: 9px; background: var(--c); box-shadow: 0 0 0 3px var(--idsc-surface), 0 0 0 4px var(--c); }
+.lg.halo { border: 2px dashed var(--idsc-hl); }
+.lg.cluster { width: 18px; height: 18px; background: var(--idsc-c-dos); opacity: 0.85; }
+.lg.band { width: 3px; height: 16px; border-radius: 1px; background: var(--idsc-hl); }
+.vp-table { margin-top: 10px; max-height: 360px; overflow: auto; border-radius: 10px; border: 1px solid var(--idsc-hairline); }
+.vp-table table { width: 100%; border-collapse: collapse; font-size: 12px; color: var(--idsc-ink); }
+.vp-table caption { text-align: left; padding: 8px; color: var(--idsc-muted); }
+.vp-table th, .vp-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--idsc-hairline); white-space: nowrap; }
+.vp-table td.num { text-align: right; }
+
+/* Portrait: the flow runs top to bottom, origins on top, outcomes at the bottom. */
+@container (max-width: 599px) {
+  .vp-body { grid-template-columns: 1fr; }
+  .vp-stage { height: clamp(320px, min(125cqw, 72dvh), 720px); }
+  .vp-origins { left: 8px; right: 8px; top: 6px; bottom: auto; width: auto; min-width: 0; flex-direction: row; flex-wrap: wrap;
+    justify-content: center; }
+  .vp-origin { max-width: 46%; }
+  .vp-bins { left: 6px; right: 6px; top: auto; bottom: 6px; width: auto; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .vp-bin { grid-template-columns: 10px 1fr; padding: 3px 6px; }
+  .vp-bin .n { grid-column: 2; }
+  .vp-bin .spark { display: none; }
+  .vp-axis { display: none; }
+  .vp-tools { margin-left: 0; }
+}
+@container (min-width: 600px) and (max-width: 899px) { .vp-body { grid-template-columns: 1fr; } }
+/* Phones held sideways: a short viewport, controls in a row, less chrome. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .vp-stage { height: max(220px, calc(100dvh - 140px)); }
+  .vp-chips { display: none; }
+}
+
+/* ---------- About: the pipeline and the model ---------- */
+.idsc-flow { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; counter-reset: step; }
+.idsc-flow li { position: relative; padding: 12px 14px 12px 14px; border-radius: 12px; border: 1px solid var(--idsc-hairline);
+  background: var(--idsc-surface); font-size: 13px; color: var(--idsc-muted); }
+.idsc-flow li b { display: block; color: var(--idsc-ink); font-size: 14px; margin-bottom: 4px; }
+.idsc-flow li b::before { counter-increment: step; content: counter(step) ". "; color: var(--idsc-teal); }
+/* One light travels along the steps in order, so the reader's eye follows the flow. */
+.idsc-flow li::after { content: ""; position: absolute; inset: -1px; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 1px var(--idsc-teal), 0 0 18px -4px var(--idsc-teal); opacity: 0;
+  animation: idsc-step 7.2s calc(var(--i) * 1.2s) infinite var(--idsc-ease-in-out); }
+@keyframes idsc-step { 0%, 18%, 100% { opacity: 0; } 6%, 12% { opacity: 1; } }
+.idsc-mtran { display: grid; gap: 10px; margin: 8px 0 16px; font-size: 13px; color: var(--idsc-muted); }
+.idsc-mtran > div, .idsc-mtran .br { border-radius: 12px; border: 1px solid var(--idsc-hairline); background: var(--idsc-surface); padding: 10px 12px; }
+.idsc-mtran b, .idsc-mtran > div { color: var(--idsc-ink); font-weight: 600; }
+.idsc-mtran span { display: block; font-weight: 400; color: var(--idsc-muted); }
+.idsc-mtran .brs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; border: 0; padding: 0; background: transparent; }
+.idsc-mtran .cfe { border-color: var(--idsc-teal); }
+.idsc-mtran .in, .idsc-mtran .out, .idsc-mtran .cfe { text-align: center; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .idsc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .idsc-kpi:nth-child(odd) { border-left: 0; }
+  .idsc-table, .idsc-table tbody, .idsc-table tr, .idsc-table td { display: block; width: 100%; }
+  .idsc-table tr:first-child:has(th) { display: none; }
+  .idsc-table tr { border-bottom: 1px solid var(--idsc-hairline); padding: 6px 0; }
+  .idsc-table td { border: 0; padding: 2px 0; text-align: left !important; }
+  h1 { font-size: 24px !important; }
+}
+
+/* ---------- Present mode (?present=1): projector friendly ---------- */
+html.idsc-present { font-size: 20px; }
+html.idsc-present .st-key-idsc-status, html.idsc-present [data-testid="stExpander"] { display: none; }
+html.idsc-present .vp-stage { height: calc(100dvh - 220px); }
+html.idsc-present .idsc-kpi .value { font-size: 44px; }
+
+/* ---------- Print: About and Model on A4 in the light theme, effects hidden ---------- */
+@media print {
+  @page { size: A4; margin: 16mm; }
+  html:root { --idsc-bg: #FFFFFF; --idsc-surface: #FFFFFF; --idsc-ink: #13292B; --idsc-muted: #4A5E5F; --idsc-hairline: #D8D4CA;
+    --idsc-card: #FFFFFF; --idsc-glass: #FFFFFF; --idsc-teal: #0E5C61; --idsc-coral: #B23A26; --idsc-bar-bg: #ECE9E1; }
+  html, body, .stApp { background: #FFFFFF !important; color: #13292B; }
+  canvas[data-idsc-fx], .idsc-vp, .idsc-vp-slot, header[data-testid="stHeader"], .st-key-idsc-status, .st-key-idsc-account,
+  .stButton, .stDownloadButton, [data-testid="stPopover"], .idsc-flight, .idsc-fxdebug { display: none !important; }
+  .block-container { max-width: 100% !important; padding: 0 !important; }
+  .idsc-card, .idsc-kpis, .idsc-flow li, .idsc-mtran > div { backdrop-filter: none !important; box-shadow: none !important; break-inside: avoid; }
+  .idsc-flow li::after { animation: none; }
+  h1, h4 { break-after: avoid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idsc-flow li::after { animation: none; }
+  .vp-btn, .vp-chip, .vp-origin { transition: none; }
+  .vp-btn:active, .vp-chip:active, .vp-origin:active { transform: none; }
+}
+
+/* The account button sits at the right end of the status bar instead of a row of its own. */
+.st-key-idsc-status { position: relative; }
+.st-key-idsc-status .idsc-status { padding-right: 132px; }
+.st-key-idsc-account { position: absolute; right: 1rem; top: 0; margin: 0; width: auto !important; z-index: 2; }
+.st-key-idsc-account button { min-height: 44px; }
+@media (max-width: 640px) {
+  /* On phones the status bar scrolls away: screen height is too precious to pin it. */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-idsc-status) { position: static; }
+  .st-key-idsc-status .idsc-status { padding-right: 120px; }
+}
+.vp-lanes span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Streamlit's own small controls get 44 px hit areas; their icons stay the same size. */
+[data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-baseweb="select"] > div { min-height: 44px; }
+[data-testid="stTextInputRootElement"] input { min-height: 44px; box-sizing: border-box; }
+button[aria-label^="Help for"], button[aria-label="Show password"], button[aria-label="Hide password"],
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapseButton"] button,
+button[aria-label="Expand sidebar"], button[aria-label="Collapse sidebar"] {
+  min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+}
+button[aria-label^="Help for"] { margin: -14px -14px -14px -10px; }

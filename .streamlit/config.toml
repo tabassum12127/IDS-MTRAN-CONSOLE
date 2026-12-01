@@ -1,0 +1,35 @@
+# IDS-MTran Console. Tokens match idsc/ui/theme.py and docs/design.md.
+[client]
+showErrorDetails = "none"  # public build: no tracebacks in the browser; they go to the server log
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[server]
+maxUploadSize = 50
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', Roboto, sans-serif"
+headingFont = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', Roboto, sans-serif"
+codeFont = "ui-monospace, 'SF Mono', Menlo, monospace"
+baseRadius = "10px"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#0E5C61"
+backgroundColor = "#F3F1EB"
+secondaryBackgroundColor = "#EBE8E0"
+textColor = "#13292B"
+borderColor = "#DEDAD0"
+linkColor = "#0E5C61"
+
+[theme.dark]
+primaryColor = "#5CC8BF"
+backgroundColor = "#071A1D"
+secondaryBackgroundColor = "#11292C"
+textColor = "#E2EEEC"
+borderColor = "#1D373A"
+linkColor = "#5CC8BF"

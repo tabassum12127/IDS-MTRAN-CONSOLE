@@ -1,0 +1,57 @@
+{
+ "demo": false,
+ "generated_at": "2026-11-30T19:08:10Z",
+ "what": "random forest, 200 trees, full41 features through our preprocess.json, test split",
+ "data_card": {
+  "binary_accuracy": 0.947,
+  "accuracy": 0.943,
+  "macro_f1": 0.887
+ },
+ "measured_mean": {
+  "binary_accuracy": 0.9514570099246646,
+  "accuracy": 0.9389827578756319,
+  "macro_f1": 0.8830832042674936
+ },
+ "within_one_point": true,
+ "runs": [
+  {
+   "seed": 0,
+   "binary_accuracy": 0.9507367875199861,
+   "accuracy": 0.9433905189922648,
+   "macro_f1": 0.8911621317446039,
+   "recall_per_class": {
+    "normal": 0.991243287897563,
+    "dos": 0.9531396438612934,
+    "probe": 0.943089430894309,
+    "r2l": 0.7331868131868132,
+    "u2r": 0.6223628691983122
+   }
+  },
+  {
+   "seed": 1,
+   "binary_accuracy": 0.9511689209627933,
+   "accuracy": 0.9356985437102977,
+   "macro_f1": 0.8748281951376884,
+   "recall_per_class": {
+    "normal": 0.9916563403552251,
+    "dos": 0.9542642924086223,
+    "probe": 0.9441056910569106,
+    "r2l": 0.654945054945055,
+    "u2r": 0.5928270042194093
+   }
+  },
+  {
+   "seed": 2,
+   "binary_accuracy": 0.9524653212912148,
+   "accuracy": 0.9378592109243334,
+   "macro_f1": 0.8832592859201884,
+   "recall_per_class": {
+    "normal": 0.9913258983890955,
+    "dos": 0.9522024367385192,
+    "probe": 0.9471544715447154,
+    "r2l": 0.6712087912087912,
+    "u2r": 0.6329113924050633
+   }
+  }
+ ]
+}

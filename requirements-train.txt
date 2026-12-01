@@ -1,0 +1,4 @@
+# Training and export only; never installed on the hosted app.
+-r requirements-dev.txt
+torch==2.15.0          # trains IDS-MTran on CPU, Apple MPS or CUDA
+onnx==1.23.2           # needed by torch.onnx.export to write model.onnx
