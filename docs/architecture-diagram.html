@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#071A1D; --surface:#0F2629; --ink:#E2EEEC; --muted:#8EA7A8; --hair:#1D373A;
+  --teal:#5CC8BF; --teal-soft:#143537; --coral:#FF8F7A; --coral-soft:#3A211D; --hl:#A8F0DF;
+  --bar:#16302F;
+  --c-normal:#7A8F92; --c-dos:#D55E00; --c-probe:#E69F00; --c-r2l:#0072B2; --c-u2r:#CC79A7;
+  --sans: Inter, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --mono: "SF Mono", Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{width:2400px;height:1810px;font-family:var(--sans);color:var(--ink);font-size:12.5px;line-height:1.42;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;position:relative;overflow:hidden}
+#bg{position:absolute;inset:0;z-index:0;
+  background:
+   radial-gradient(1100px 520px at 18% 8%, rgba(92,200,191,0.10), transparent 70%),
+   radial-gradient(900px 600px at 82% 30%, rgba(168,240,223,0.06), transparent 70%),
+   radial-gradient(1200px 500px at 50% 100%, rgba(14,92,97,0.22), transparent 70%),
+   linear-gradient(rgba(168,240,223,0.045) 1px, transparent 1px) 0 0/48px 48px,
+   linear-gradient(90deg, rgba(168,240,223,0.045) 1px, transparent 1px) 0 0/48px 48px,
+   var(--bg);}
+#dots{position:absolute;inset:0;z-index:0}
+#wires{position:absolute;inset:0;z-index:3;pointer-events:none}
+.abs{position:absolute;z-index:2}
+
+/* header */
+#hdr{left:40px;top:30px;width:2320px;height:96px;display:flex;align-items:flex-end;justify-content:space-between}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:34px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
+.sub{color:var(--muted);font-size:14px;margin-top:6px}
+.legend{display:flex;gap:22px;align-items:center;background:rgba(15,38,41,.6);border:1px solid var(--hair);
+  border-radius:12px;padding:12px 18px;box-shadow:inset 0 1px 0 rgba(190,255,240,.07);font-size:12px;color:var(--muted)}
+.legend .it{display:flex;align-items:center;gap:8px}
+.legend svg{display:block}
+
+/* zones */
+.zone{background:rgba(15,38,41,.30);border:1px solid rgba(29,55,58,.95);border-radius:16px;padding:14px 14px 14px;
+  display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(2px)}
+.zh{display:flex;align-items:center;gap:8px;min-height:24px}
+.zh .zt{font-size:15.5px;font-weight:650;letter-spacing:-.01em}
+.zh .zp{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.zh .sp{flex:1}
+.role{font-size:10.5px;font-weight:650;letter-spacing:.04em;color:var(--teal);border:1px solid rgba(92,200,191,.45);
+  background:var(--teal-soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tag{font-size:10px;font-weight:700;letter-spacing:.05em;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tag.sim{color:var(--coral);background:var(--coral-soft);border:1px solid rgba(255,143,122,.35)}
+.tag.unv{color:#E6C38A;background:rgba(230,159,0,.10);border:1px solid rgba(230,159,0,.35)}
+.tag.real{color:var(--teal);background:var(--teal-soft);border:1px solid rgba(92,200,191,.4)}
+.tag.off{color:var(--muted);background:rgba(142,167,168,.08);border:1px solid rgba(142,167,168,.3)}
+
+.card{position:relative;background:rgba(15,38,41,.82);border:1px solid var(--hair);border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(190,255,240,.08), 0 6px 18px rgba(0,0,0,.18);padding:10px 12px}
+.ct{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+.ct .sp{flex:1}
+.cp{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:1px}
+.cb{color:#C9D9D7;margin-top:6px}
+.cb b{color:var(--ink);font-weight:600}
+ul.l{list-style:none;margin-top:6px}
+ul.l li{position:relative;padding-left:12px;color:#C9D9D7;margin-top:2px}
+ul.l li:before{content:"";position:absolute;left:1px;top:7.5px;width:4px;height:4px;border-radius:2px;background:var(--teal);opacity:.8}
+.mono{font-family:var(--mono);font-size:11px;color:var(--hl)}
+.mut{color:var(--muted)}
+.hlc{color:var(--hl)}
+.cor{color:var(--coral)}
+.row{display:flex;gap:10px}
+.row>.card{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{font-family:var(--mono);font-size:10.5px;color:var(--ink);background:var(--bar);border:1px solid var(--hair);border-radius:6px;padding:1px 6px}
+.cls{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;margin-right:9px}
+.cls i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.step{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:12px;background:var(--teal);color:#071A1D;
+  font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 3px rgba(7,26,29,1),0 0 14px rgba(168,240,223,.55);z-index:5}
+.sub-zone{border:1px dashed rgba(255,143,122,.35);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;
+  background:rgba(58,33,29,.12)}
+.kv{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;margin-top:6px}
+.kv div:nth-child(odd){color:var(--muted)}
+.mini-q{display:flex;gap:3px;margin-top:8px;align-items:center}
+.mini-q i{width:10px;height:10px;border-radius:2px;background:var(--teal);opacity:.75}
+.mini-q i.o{background:var(--c-dos)}
+.mini-q i.p{background:var(--c-probe)}
+.mini-q i.d{opacity:.2;background:var(--muted)}
+.pagegrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.pg{background:rgba(7,26,29,.55);border:1px solid var(--hair);border-radius:8px;padding:6px 8px}
+.pg .n{font-weight:600;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.pg .d{color:var(--muted);font-size:11.3px;line-height:1.35;margin-top:1px}
+.who{font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);border:1px solid var(--hair);border-radius:5px;padding:0 4px}
+.stat{display:grid;grid-template-columns:1fr auto auto;gap:3px 14px;margin-top:6px;font-size:12px}
+.stat .h{color:var(--muted);font-size:11px}
+.stat .v{font-weight:600;text-align:right}
+.big{font-size:22px;font-weight:600;letter-spacing:-.02em}
+
+/* model internals */
+.nn-node{position:absolute;background:rgba(7,26,29,.7);border:1px solid var(--hair);border-radius:10px;padding:7px 10px;z-index:4;
+  box-shadow:inset 0 1px 0 rgba(190,255,240,.07)}
+.nn-node .t{font-weight:600;font-size:12.5px}
+.nn-node .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.35}
+.lane-lbl{position:absolute;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;z-index:4}
+.journey{display:flex;flex-direction:column;gap:15px;margin-top:2px}
+.jr{display:flex;gap:11px;align-items:flex-start}
+.jr .n{flex:0 0 22px;height:22px;border-radius:11px;background:var(--teal);color:#071A1D;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.jr .x{color:#C9D9D7;font-size:13.2px}
+.jr .x b{color:var(--ink)}
+.foot{display:flex;gap:16px}
+.foot .card{flex:1}
+.wl{font-size:10.5px;fill:var(--muted);font-family:Inter, sans-serif}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="dots" width="2400" height="1810"></canvas>
+<svg id="wires" width="2400" height="1810" viewBox="0 0 2400 1810"></svg>
+
+<!-- HEADER -->
+<div id="hdr" class="abs">
+  <div>
+    <div class="kicker">Novel-IDS · Final-year project · System architecture</div>
+    <h1>IDS-MTran Console</h1>
+    <div class="sub">A multi-scale CNN + Transformer intrusion detector (Xi, Wang and Wang, 2024) trained on IDS-Synth, served with ONNX Runtime inside a Streamlit console, with a sandboxed Red Team Range.</div>
+  </div>
+  <div class="legend">
+    <div class="it"><svg width="44" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#A8F0DF" stroke-width="2"/><path d="M36 1 L43 5 L36 9 Z" fill="#A8F0DF"/></svg>Runtime event flow</div>
+    <div class="it"><svg width="44" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#8EA7A8" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M36 1 L43 5 L36 9 Z" fill="#8EA7A8"/></svg>Build-time artifact</div>
+    <div class="it"><svg width="44" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#FF8F7A" stroke-width="1.8" stroke-opacity=".8"/><path d="M36 1 L43 5 L36 9 Z" fill="#FF8F7A"/></svg>Simulated Range flow</div>
+    <div class="it"><span style="width:22px;height:22px;border-radius:11px;background:#5CC8BF;color:#071A1D;font-weight:700;display:inline-flex;align-items:center;justify-content:center">1</span>One event's journey</div>
+    <div class="it"><span class="role">ROLE B</span>Team owner</div>
+  </div>
+</div>
+
+<!-- ZONE 1: OFFLINE DATA & TRAINING -->
+<div id="z1" class="abs zone" style="left:40px;top:160px;width:400px;height:850px">
+  <div class="zh"><span class="zt">Offline: data and training</span><span class="sp"></span><span class="role">ROLES A · B</span></div>
+  <div id="c-data" class="card">
+    <div class="ct">IDS-Synth dataset<span class="sp"></span><span class="tag sim">SIMULATED</span></div>
+    <div class="cp">reference/ids_synth/ids_synth.csv</div>
+    <ul class="l">
+      <li>24-hour office network generated by the team's script</li>
+      <li>20 attack scenarios, <b>41% attacks</b>, 41 KDD-style features</li>
+      <li>5 classes: <span class="cls"><i style="background:var(--c-normal)"></i>normal</span><span class="cls"><i style="background:var(--c-dos)"></i>dos</span><span class="cls"><i style="background:var(--c-probe)"></i>probe</span><span class="cls"><i style="background:var(--c-r2l)"></i>r2l</span><span class="cls"><i style="background:var(--c-u2r)"></i>u2r</span></li>
+      <li>4 attack types held out as unseen (novelty test)</li>
+    </ul>
+  </div>
+  <div id="c-loader" class="card">
+    <div class="ct">Loader and splits<span class="sp"></span><span class="role">A</span></div>
+    <div class="cp">idsc/data/loader.py · sample.py</div>
+    <div class="cb">Checks columns and keeps <b>train / validation / test</b> apart. Builds the replay sample (≤ 8,000 test rows).</div>
+  </div>
+  <div id="c-train" class="card">
+    <div class="ct">Search and training<span class="sp"></span><span class="role">B</span></div>
+    <div class="cp">training/search.py · train.py · model.py</div>
+    <ul class="l">
+      <li>24 random configs on a 25% sample, top 3 rerun</li>
+      <li>Adam, early stop on validation macro F1, label smoothing 0.1</li>
+      <li>5 seeds; ships the <b>median</b> seed, never the best on test</li>
+    </ul>
+  </div>
+  <div id="c-export" class="card">
+    <div class="ct">Export bundle<span class="sp"></span><span class="role">B</span></div>
+    <div class="cp">training/export_bundle.py</div>
+    <ul class="l">
+      <li>Fits temperature T and the novelty threshold</li>
+      <li>Builds drift reference, exports PyTorch → <b>ONNX</b></li>
+      <li>Parity check on 5,000 records (diff &lt; 1e-4)</li>
+    </ul>
+  </div>
+  <div id="c-bundle" class="card" style="border-color:rgba(92,200,191,.45)">
+    <div class="ct">Model bundle<span class="sp"></span><span class="tag real">REAL</span></div>
+    <div class="cp">models/&lt;name&gt;-&lt;version&gt;/</div>
+    <div class="chips"><span class="chip">model.onnx</span><span class="chip">preprocess.json</span><span class="chip">calibration.json</span><span class="chip">reference.json</span><span class="chip">classes.json</span><span class="chip">metrics.json</span><span class="chip">model_card.json</span><span class="chip">parity_samples.npz</span></div>
+    <div class="kv" style="margin-top:8px">
+      <div><b style="color:var(--ink)">full41</b></div><div>41 features · 9×9 grid · 108,133 params</div>
+      <div><b style="color:var(--ink)">lite28</b></div><div>28 header features · 8×8 · 106,501 params</div>
+    </div>
+  </div>
+</div>
+
+<!-- ZONE 2: SOURCES & STREAMS -->
+<div id="z2" class="abs zone" style="left:480px;top:160px;width:420px;height:850px">
+  <div class="zh"><span class="zt">Sources and streams</span><span class="zp">idsc/streams · capture</span><span class="sp"></span><span class="role">ROLE C</span></div>
+  <div class="row" style="margin-left:26px">
+    <div id="c-replay" class="card"><span class="step">1</span>
+      <div class="ct">Replay<span class="sp"></span><span class="tag real">LABELLED</span></div>
+      <div class="cb">Real test-split rows with true labels, paced and sped up</div>
+    </div>
+    <div id="c-recorded" class="card">
+      <div class="ct">Recorded session</div>
+      <div class="cb">A live capture saved earlier, replayed</div>
+    </div>
+  </div>
+  <div class="row" style="margin-left:26px;margin-top:6px">
+    <div id="c-pcap" class="card">
+      <div class="ct">PCAP upload</div><div style="margin-top:4px"><span class="tag unv">UNVALIDATED</span></div>
+      <div class="cb">pcap / pcapng, headers only, ≤ 50 MB</div>
+    </div>
+    <div id="c-live" class="card">
+      <div class="ct">Live capture</div><div style="margin-top:4px"><span class="tag unv">UNVALIDATED</span></div>
+      <div class="cb">tcpdump, 96-byte snap, demo laptop only</div>
+    </div>
+  </div>
+  <div id="c-streams" class="card" style="margin-left:26px;margin-top:8px"><span class="step">2</span>
+    <div class="ct">Packets → connection features</div>
+    <div class="kv" style="grid-template-columns:86px 1fr;row-gap:5px;margin-top:8px">
+      <div class="mono">flows.py</div><div>Group packets by 5-tuple into connections: duration, bytes each way, KDD flag (SF, S0, REJ…), service from port table</div>
+      <div class="mono">windows.py</div><div>2-second window and last-255-connections-to-host statistics (counts, error rates)</div>
+      <div class="mono">features.py</div><div>Finished flow + window stats → <b>live28</b> feature set</div>
+      <div class="mono">privacy.py</div><div>Every IP → keyed hash <span class="mono">h:</span>+12 hex. No raw addresses kept</div>
+    </div>
+    <div class="cb mut" style="font-size:11.3px;margin-top:7px">Capture helper runs this itself and writes one JSON line per connection; the app tails that file.</div>
+  </div>
+  <div id="c-event" class="card" style="border-color:rgba(168,240,223,.4)">
+    <div class="ct">Event record<span class="sp"></span><span class="mono" style="color:var(--muted)">ids-event/1</span></div>
+    <div class="cp">idsc/core/schema.py — the contract every package shares</div>
+    <div class="chips"><span class="chip">event_id</span><span class="chip">source_kind</span><span class="chip">features {41 | 28}</span><span class="chip">label?</span><span class="chip">src/dst hash</span><span class="chip">received_at</span></div>
+  </div>
+</div>
+
+<!-- ZONE 3: SERVICE + RANGE -->
+<div id="z3" class="abs zone" style="left:940px;top:160px;width:420px;height:850px">
+  <div class="zh"><span class="zt">Service engine</span><span class="zp">idsc/service</span><span class="sp"></span><span class="role">ROLE D</span></div>
+  <div id="c-runner" class="card"><span class="step">3</span>
+    <div class="ct">Runner<span class="sp"></span><span class="cp" style="margin:0">runner.py</span></div>
+    <ul class="l">
+      <li>One worker thread per browser session, never calls Streamlit</li>
+      <li>Bounded queue of <b>5,000</b>; when full the oldest is dropped and counted as skipped</li>
+      <li>Releases a batch at <b>64 events</b> or after <b>100 ms</b></li>
+    </ul>
+    <div class="mini-q"><i class="d"></i><i class="d"></i><i></i><i></i><i class="o"></i><i></i><i></i><i class="p"></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><span class="mut" style="font-size:11px;margin-left:6px">→ batch ≤ 64</span></div>
+  </div>
+  <div id="c-pipe" class="card">
+    <div class="ct">Pipeline<span class="sp"></span><span class="cp" style="margin:0">pipeline.py</span></div>
+    <div class="cb"><b>process(batch)</b>: score with core → write to store → feed baseline. Also computes drift rows (top-10 PSI) and a drift warning that fires only if PSI stays &gt; 0.25.</div>
+  </div>
+  <div id="c-base" class="card">
+    <div class="ct">Baseline recorder<span class="sp"></span><span class="cp" style="margin:0">baseline.py</span></div>
+    <div class="cb">Records your normal traffic, then sets the alert threshold to its <b>99.9th percentile</b> score.</div>
+  </div>
+  <div class="sub-zone" id="sz-range">
+    <div class="zh"><span class="zt" style="font-size:14px">Red Team Range</span><span class="zp">idsc/range</span><span class="sp"></span><span class="tag sim">SIMULATED</span><span class="role">C · D</span></div>
+    <div class="row">
+      <div id="c-cat" class="card" style="padding:8px 10px">
+        <div class="ct" style="font-size:12.8px">Catalogue</div>
+        <div class="cb" style="font-size:11.6px">20 scenarios only. Request = scenario, target, intensity 1–5, 10–60 s, stealth</div>
+      </div>
+      <div id="c-sand" class="card" style="padding:8px 10px">
+        <div class="ct" style="font-size:12.8px">Sandbox office</div>
+        <div class="cb" style="font-size:11.6px">Named virtual hosts. No addresses, no packets, no network</div>
+      </div>
+    </div>
+    <div id="c-engine" class="card" style="padding:8px 10px">
+      <div class="ct" style="font-size:12.8px">Engine<span class="sp"></span><span class="cp" style="margin:0">engine.py</span></div>
+      <div class="cb" style="font-size:11.6px">Creates labelled connection summaries with the same behaviour as IDS-Synth, through the shared window engine</div>
+    </div>
+    <div id="c-hub" class="card" style="padding:8px 10px;border-color:rgba(255,143,122,.35)">
+      <div class="ct" style="font-size:12.8px">Range hub<span class="sp"></span><span class="cp" style="margin:0">range_hub.py</span></div>
+      <div class="cb" style="font-size:11.6px">One per server, one thread at ~10 ticks/s. Caps: 25 players, 2 campaigns each, 200 events/s shared. Scores in batches of 64 through core. 20,000-event ring buffer. <b>auth.require()</b> on every action</div>
+    </div>
+  </div>
+</div>
+
+<!-- ZONE 4: CORE -->
+<div id="z4" class="abs zone" style="left:1400px;top:160px;width:440px;height:850px">
+  <div class="zh"><span class="zt">Core: scoring engine</span><span class="zp">idsc/core</span><span class="sp"></span><span class="role">ROLE B</span></div>
+  <div id="c-load" class="card">
+    <div class="ct">Bundle loader<span class="sp"></span><span class="cp" style="margin:0">bundle.py</span></div>
+    <div class="cb">Checks all 8 files, re-runs the parity samples and <b>refuses</b> the bundle if ONNX ≠ PyTorch.</div>
+  </div>
+  <div id="c-pre" class="card"><span class="step">4</span>
+    <div class="ct">Preprocess<span class="sp"></span><span class="cp" style="margin:0">preprocess.py</span></div>
+    <ul class="l">
+      <li>One-hot protocol (3), service (20), flag (11)</li>
+      <li>log1p on heavy-tailed counts, min–max to [0, 1]</li>
+      <li>Zero-pad and reshape to a square: <b>1×9×9</b> (72 cols) or <b>1×8×8</b> (59 cols)</li>
+    </ul>
+  </div>
+  <div id="c-onnx" class="card" style="border-color:rgba(168,240,223,.45)"><span class="step">5</span>
+    <div class="ct">IDS-MTran via ONNX Runtime</div>
+    <div class="cb">model.onnx on CPU, 1 thread, chunks of 32 rows → <b>5 logits</b>. Then <span class="mono">calibration.py</span>: softmax(logits / T) → calibrated probabilities. <span class="hlc">Network detailed below ↓</span></div>
+  </div>
+  <div id="c-score" class="card"><span class="step">6</span>
+    <div class="ct">Decision<span class="sp"></span><span class="cp" style="margin:0">scoring.py · novelty.py</span></div>
+    <div class="kv" style="grid-template-columns:118px 1fr;row-gap:4px">
+      <div>attack score</div><div>1 − P(normal); <span class="cor">alert</span> if ≥ 0.5 (or baseline)</div>
+      <div>novelty score</div><div>1 − max P; <b>unfamiliar</b> if above the 95th pct of validation</div>
+      <div>predicted class</div><div>argmax of the 5 probabilities</div>
+    </div>
+  </div>
+  <div id="c-pred" class="card" style="border-color:rgba(168,240,223,.4)">
+    <div class="ct">Prediction record</div>
+    <div class="chips"><span class="chip">probs {5}</span><span class="chip">pred</span><span class="chip">attack_score</span><span class="chip">novelty_score</span><span class="chip">flags [alert, novel]</span><span class="chip">latency_ms</span></div>
+  </div>
+  <div class="row">
+    <div id="c-explain" class="card" style="padding:8px 10px">
+      <div class="ct" style="font-size:12.8px">Explain</div><div class="cp">explain.py</div>
+      <div class="cb" style="font-size:11.6px">Occlusion: hide each feature, measure the drop → top 5 + one sentence</div>
+    </div>
+    <div id="c-drift" class="card" style="padding:8px 10px">
+      <div class="ct" style="font-size:12.8px">Drift</div><div class="cp">drift.py</div>
+      <div class="cb" style="font-size:11.6px">PSI per feature vs training or baseline: &lt; 0.1 stable, &gt; 0.25 major</div>
+    </div>
+  </div>
+</div>
+
+<!-- ZONE 5: STORE & UI -->
+<div id="z5" class="abs zone" style="left:1880px;top:160px;width:480px;height:850px">
+  <div class="zh"><span class="zt">Store and console</span><span class="zp">idsc/store · auth · ui</span><span class="sp"></span><span class="role">ROLES D · E</span></div>
+  <div id="c-store" class="card"><span class="step">7</span>
+    <div class="ct">SQLite result store<span class="sp"></span><span class="cp" style="margin:0">sqlite.py</span></div>
+    <ul class="l">
+      <li>In memory per browser session: each visitor sees only their own data</li>
+      <li>Keeps the newest <b>20,000</b> events; thread-safe with a lock</li>
+      <li>Analyst verdicts → <span class="mono">analyst_feedback.csv</span></li>
+    </ul>
+  </div>
+  <div id="c-pages" class="card"><span class="step">8</span>
+    <div class="ct">Pages by role<span class="sp"></span><span class="cp" style="margin:0">idsc/ui/pages</span></div>
+    <div class="pagegrid">
+      <div class="pg"><div class="n">Live<span class="who">ADMIN</span></div><div class="d">KPIs, pulse strip, newest events</div></div>
+      <div class="pg"><div class="n">Alerts<span class="who">ADMIN</span></div><div class="d">Probabilities, explanation, Confirm / False positive</div></div>
+      <div class="pg"><div class="n">Drift<span class="who">ADMIN</span></div><div class="d">Which features moved, can scores be trusted</div></div>
+      <div class="pg"><div class="n">Model<span class="who">ADMIN</span></div><div class="d">Metrics with 95% CIs, baselines, ablations</div></div>
+      <div class="pg"><div class="n">Range Control<span class="who">ADMIN</span></div><div class="d">Players, caps, kill switch, audit log</div></div>
+      <div class="pg" style="border-color:rgba(255,143,122,.3)"><div class="n">Range Console<span class="who">RED TEAM</span></div><div class="d">Launch scenarios, caught or missed report</div></div>
+      <div class="pg" style="border-color:rgba(255,143,122,.3)"><div class="n">Learn<span class="who">RED TEAM</span></div><div class="d">Defensive card per scenario</div></div>
+      <div class="pg"><div class="n">About<span class="who">ALL</span></div><div class="d">The project in one page</div></div>
+    </div>
+    <div class="card" style="margin-top:8px;background:rgba(7,26,29,.55);padding:8px 10px">
+      <div class="ct" style="font-size:12.8px">Stream Viewport and the Field</div>
+      <div class="cb" style="font-size:11.6px;margin-top:3px">Each event flies origin → destination lane → scoring band (takes its class colour) → one of 6 outcome bins. Clusters above 60 events/s, pause with 10 s rewind. Effects: Full · Calm · Off</div>
+    </div>
+  </div>
+  <div id="c-auth" class="card">
+    <div class="ct">App shell and sign-in<span class="sp"></span><span class="cp" style="margin:0">app.py · idsc/auth</span></div>
+    <div class="kv" style="grid-template-columns:78px 1fr;row-gap:3px">
+      <div>Admin</div><div>username + scrypt-hashed password</div>
+      <div>Red team</div><div>codename (+ range code in invite mode)</div>
+      <div>Viewer</div><div>admin pages, read only (off by default)</div>
+    </div>
+    <div class="cb" style="font-size:11.6px">Navigation built per role; <span class="mono">require_role()</span> on every page's first line. Back-off on failed sign-ins.</div>
+  </div>
+</div>
+
+<!-- ZONE 6: EVALUATION -->
+<div id="z6" class="abs zone" style="left:40px;top:1060px;width:400px;height:618px">
+  <div class="zh"><span class="zt">Evaluation and reports</span><span class="sp"></span><span class="role">ROLE A</span></div>
+  <div id="c-eval" class="card">
+    <div class="ct">What is measured</div>
+    <ul class="l">
+      <li>Accuracy, macro F1, false alarms at 95% detection, with 95% campaign intervals</li>
+      <li>Baselines: random forest, gradient boosting, MLP</li>
+      <li>Ablations, calibration, novelty, explanation fidelity, Range report</li>
+    </ul>
+  </div>
+  <div id="c-results" class="card" style="border-color:rgba(92,200,191,.4)">
+    <div class="ct">Results on the test split<span class="sp"></span><span class="mut" style="font-size:11px;font-weight:400">23,141 records</span></div>
+    <div class="stat">
+      <div class="h">Shipped bundle</div><div class="h" style="text-align:right">Accuracy</div><div class="h" style="text-align:right">Macro F1</div>
+      <div>full41-1.0.0</div><div class="v">0.917</div><div class="v">0.849</div>
+      <div>lite28-1.0.0</div><div class="v">0.865</div><div class="v">0.711</div>
+    </div>
+    <div class="cb" style="font-size:11.6px;margin-top:8px">full41 recall per class</div>
+    <div id="recall" style="margin-top:4px"></div>
+    <div class="cb mut" style="font-size:11.3px;margin-top:6px">lite28 can't see the 13 content features, so r2l and u2r drop (0.36, 0.28).</div>
+  </div>
+  <div id="c-reports" class="card">
+    <div class="ct">reports/</div>
+    <div class="chips"><span class="chip">metrics.json</span><span class="chip">ablations.json</span><span class="chip">novelty.json</span><span class="chip">range_detection.json</span><span class="chip">REPORT.md</span></div>
+    <div class="cb" style="font-size:11.6px">Every number on screen is read from these files.</div>
+  </div>
+</div>
+
+<!-- ZONE 7: MODEL INTERNALS -->
+<div id="z7" class="abs zone" style="left:480px;top:1060px;width:1360px;height:618px">
+  <div class="zh"><span class="zt">Inside model.onnx: the IDS-MTran network</span><span class="zp">training/model.py · step 5</span><span class="sp"></span>
+    <span class="mut" style="font-size:12px">dim 32 · 2 heads · 2 encoder layers · ff 64 · dropout 0.3</span><span class="role">ROLE B</span></div>
+  <div id="nn" style="position:relative;flex:1"></div>
+</div>
+
+<!-- ZONE 8: JOURNEY -->
+<div id="z8" class="abs zone" style="left:1880px;top:1060px;width:480px;height:618px">
+  <div class="zh"><span class="zt">One event's journey</span><span class="sp"></span><span class="mut" style="font-size:11.5px">p95 event → store 0.12 s at 50 ev/s</span></div>
+  <div class="journey">
+    <div class="jr"><div class="n">1</div><div class="x"><b>A source emits a record:</b> a replay row, a connection from a PCAP or live capture, or a Range summary.</div></div>
+    <div class="jr"><div class="n">2</div><div class="x"><b>Streams</b> group packets into a connection, add window statistics and hash addresses → an <b>Event</b>.</div></div>
+    <div class="jr"><div class="n">3</div><div class="x"><b>The Runner</b> queues it and releases a batch of up to 64 events (or after 100 ms).</div></div>
+    <div class="jr"><div class="n">4</div><div class="x"><b>Preprocess</b> encodes and scales the features into a 9×9 (or 8×8) grid.</div></div>
+    <div class="jr"><div class="n">5</div><div class="x"><b>IDS-MTran</b> (ONNX) outputs 5 logits; temperature scaling turns them into calibrated probabilities.</div></div>
+    <div class="jr"><div class="n">6</div><div class="x"><b>Scoring</b> sets the attack score, the alert and unfamiliar flags and the class → a <b>Prediction</b>.</div></div>
+    <div class="jr"><div class="n">7</div><div class="x"><b>The pipeline</b> writes Event + Prediction to the SQLite store and feeds the baseline if one is recording.</div></div>
+    <div class="jr"><div class="n">8</div><div class="x"><b>Pages</b> read the store every 1–2 s: Live counts it, Alerts explains it, Drift watches its features, the analyst gives a verdict.</div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="abs foot" style="left:40px;top:1700px;width:2320px">
+  <div class="card">
+    <div class="ct">Deployment</div>
+    <div class="cb" style="font-size:12px">Docker image on Render free tier, <b>single instance</b> (the Range lives in memory). <span class="mono">tools/share.sh</span> opens a Cloudflare quick tunnel, with live capture switched off. CI: ruff + pytest on GitHub Actions.</div>
+  </div>
+  <div class="card">
+    <div class="ct">Dependency rule<span class="sp"></span><span class="cp" style="margin:0">ADR 0006 · tests/test_architecture.py</span></div>
+    <div class="cb" style="font-size:12px"><b>core</b> imports nothing · <b>streams</b>, <b>data</b>, <b>range</b> import only core.schema · <b>ui</b> imports core, service, store · the app <b>never</b> imports training or PyTorch. Checked with <span class="mono">ast</span> on every build.</div>
+  </div>
+  <div class="card">
+    <div class="ct">Honest labels</div>
+    <div class="cb" style="font-size:12px">Model and scores <span class="tag real">REAL</span> on the held-out test split · PCAP and live <span class="tag unv">UNVALIDATED</span>, no true labels, no accuracy shown · Range <span class="tag sim">SIMULATED</span>, upper bounds, never counted in accuracy.</div>
+  </div>
+</div>
+
+<script>
+/* ---------- background particles (the Field) ---------- */
+(function(){
+  const c=document.getElementById('dots').getContext('2d');
+  let s=7; const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+  const cols=['#5CC8BF','#5CC8BF','#5CC8BF','#A8F0DF','#7A8F92','#E69F00','#D55E00','#0072B2','#CC79A7'];
+  for(let i=0;i<150;i++){
+    const x=r()*2400,y=r()*1810,col=cols[Math.floor(r()*cols.length)],rad=1+r()*1.6;
+    const g=c.createRadialGradient(x,y,0,x,y,rad*6);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');
+    c.fillStyle=g;c.beginPath();c.arc(x,y,rad*6,0,7);c.fill();
+    c.fillStyle=col+(r()>.5?'cc':'88');c.beginPath();c.arc(x,y,rad,0,7);c.fill();
+  }
+})();
+
+/* ---------- recall bars ---------- */
+(function(){
+  const d=[['normal',0.987,'--c-normal'],['dos',0.895,'--c-dos'],['probe',0.953,'--c-probe'],['r2l',0.615,'--c-r2l'],['u2r',0.593,'--c-u2r']];
+  document.getElementById('recall').innerHTML=d.map(([n,v,c])=>`
+   <div style="display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:8px;margin-top:4px">
+     <span class="cls" style="margin:0"><i style="background:var(${c})"></i>${n}</span>
+     <div style="height:6px;border-radius:3px;background:var(--bar);overflow:hidden"><div style="width:${v*100}%;height:100%;background:var(${c});border-radius:3px"></div></div>
+     <span style="text-align:right;font-weight:600">${v.toFixed(3)}</span></div>`).join('');
+})();
+
+/* ---------- model internals ---------- */
+const NS='http://www.w3.org/2000/svg';
+const W=document.getElementById('wires');
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||W).appendChild(e);return e}
+const defs=el('defs',{});
+function marker(id,col){const m=el('marker',{id,viewBox:'0 0 10 10',refX:'8.5',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M0 0 L10 5 L0 10 Z',fill:col},m)}
+marker('a-hl','#A8F0DF');marker('a-mut','#8EA7A8');marker('a-cor','#FF8F7A');marker('a-teal','#5CC8BF');
+const glow=el('filter',{id:'glow',x:'-20%',y:'-20%',width:'140%',height:'140%'},defs);
+el('feGaussianBlur',{stdDeviation:'2.2',result:'b'},glow);const mg=el('feMerge',{},glow);el('feMergeNode',{in:'b'},mg);el('feMergeNode',{in:'SourceGraphic'},mg);
+
+const nn=document.getElementById('nn');
+function node(x,y,w,h,t,s,extra){const d=document.createElement('div');d.className='nn-node';Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  d.innerHTML=`<div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}`;if(extra)Object.assign(d.style,extra);nn.appendChild(d);return d}
+function lbl(x,y,t,col){const d=document.createElement('div');d.className='lane-lbl';d.style.left=x+'px';d.style.top=y+'px';d.style.color=col;d.textContent=t;nn.appendChild(d)}
+
+/* input grid drawing */
+const grid=document.createElement('div');grid.style.cssText='position:absolute;left:0;top:130px;width:150px;height:232px;z-index:4';
+let gh='<div class="nn-node" style="position:relative;left:0;top:0;width:150px;height:232px"><div class="t">Input grid</div><div class="s">1 × 9 × 9 (full41)<br>1 × 8 × 8 (lite28)</div><div style="display:grid;grid-template-columns:repeat(9,12px);gap:2px;margin-top:10px">';
+let ss=3;const rr=()=>{ss=(ss*16807)%2147483647;return ss/2147483647};
+for(let i=0;i<81;i++){const v=i>=72?0:rr();const pad=i>=72;gh+=`<i style="width:12px;height:12px;border-radius:2px;background:${pad?'transparent':'rgba(168,240,223,'+(0.08+v*0.7).toFixed(2)+')'};border:1px solid ${pad?'#1D373A':'transparent'};display:block"></i>`}
+gh+='</div><div class="s" style="margin-top:8px">72 scaled cols + 9 zero pad</div></div>';
+grid.innerHTML=gh;nn.appendChild(grid);
+
+const lanes=[
+  {k:'FINE',y:20,col:'#A8F0DF',conv:'Conv 1×1',cs:'1 → 32 ch, pixel-level'},
+  {k:'MID',y:196,col:'#5CC8BF',conv:'Conv 3×3, dilation 2',cs:'5×5 receptive field'},
+  {k:'MACRO',y:372,col:'#7FB7B1',conv:'Conv 3×3 dil 3 → GELU → 3×3 dil 4',cs:'≈ whole-grid view'},
+];
+const X={conv:190,pwp:424,tok:640,enc:806,cfe:1006,pool:1006};
+const nodes={};
+lanes.forEach((L,i)=>{
+  lbl(190,L.y-2,L.k+' BRANCH',L.col);
+  nodes['conv'+i]=node(X.conv,L.y+16,206,58,L.conv,L.cs+' · GELU');
+  nodes['pwp'+i]=node(X.pwp,L.y+16,188,58,'PwP denoise','avg-pool 2 → depthwise 3×3<br>→ upsample, add back');
+  nodes['tok'+i]=node(X.tok,L.y+16,140,58,'Tokens','81 × 32 + positional');
+  nodes['enc'+i]=node(X.enc,L.y+16,170,58,'Transformer encoder','2 layers · 2 heads');
+});
+nodes.cfe=node(X.cfe,36,170,368,'Cross Feature Enrichment (CFE)','each branch cross-<br>attends to the other<br>two, residual add',{borderColor:'rgba(168,240,223,.45)'});
+/* inner list in cfe */
+nodes.cfe.insertAdjacentHTML('beforeend',`<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+ ${['fine','mid','macro'].map(b=>`<div style="background:rgba(15,38,41,.9);border:1px solid #1D373A;border-radius:7px;padding:5px 7px;font-size:11px"><b>${b}</b> <span class="mut">Q</span> ← <span class="mut">K,V</span> = other two</div>`).join('')}
+ <div style="font-size:11px" class="mut">Multi-head attention ×3</div></div>`);
+nodes.pool=node(X.cfe,424,170,58,'LayerNorm + mean','pool tokens → 32 each');
+nodes.cat=node(1080,448,0,0,'','',{display:'none'});
+/* head column */
+const HX=1214;
+nodes.concat=node(HX,36,114,58,'Concat','3 × 32 = 96');
+nodes.drop=node(HX,130,114,58,'Dropout','p = 0.3');
+nodes.lin=node(HX,224,114,58,'Linear','96 → 5');
+nodes.out=node(HX,318,114,164,'Logits','to calibration');
+nodes.out.insertAdjacentHTML('beforeend',`<div style="display:flex;flex-direction:column;gap:3px;margin-top:5px">${[['normal','--c-normal'],['dos','--c-dos'],['probe','--c-probe'],['r2l','--c-r2l'],['u2r','--c-u2r']].map(([n,c])=>`<span class="cls" style="font-size:11px;margin:0"><i style="background:var(${c})"></i>${n}</span>`).join('')}</div>`);
+
+/* training note */
+const tn=document.createElement('div');tn.className='nn-node';tn.style.cssText='left:0;top:414px;width:150px;height:74px';
+tn.innerHTML='<div class="t">Trained with</div><div class="s">cross entropy, smoothing 0.1<br>Adam, lr 0.0024</div>';nn.appendChild(tn);
+const ab=document.createElement('div');ab.className='nn-node';ab.style.cssText=`left:190px;top:506px;width:1138px;height:auto;padding:7px 12px;background:rgba(58,33,29,.18);border-color:rgba(255,143,122,.25)`;
+ab.innerHTML='<div class="s" style="color:#C9D9D7;font-family:Inter,sans-serif;font-size:11.8px"><b style="color:var(--coral)">Ablation finding (reports/ablations.json):</b> removing CFE (0.871) or PwP (0.862) gives about the same test macro F1 as the full model (0.869), and a macro-only branch matches it. On IDS-Synth these parts do not yet earn their cost, and the report says so plainly.</div>';
+nn.appendChild(ab);
+
+/* ---------- wiring helpers ---------- */
+function R(e){const el=typeof e==='string'?document.getElementById(e):e;const b=el.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,b:b.bottom,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2,w:b.width,h:b.height}}
+function path(pts,kind,label,lpos){
+  const rad=10;let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length-1;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    const d1=Math.hypot(x1-x0,y1-y0),d2=Math.hypot(x2-x1,y2-y1);const k=Math.min(rad,d1/2,d2/2);
+    const ax=x1-(x1-x0)/d1*k,ay=y1-(y1-y0)/d1*k,bx=x1+(x2-x1)/d2*k,by=y1+(y2-y1)/d2*k;
+    d+=` L${ax} ${ay} Q${x1} ${y1} ${bx} ${by}`;}
+  const L=pts[pts.length-1];d+=` L${L[0]} ${L[1]}`;
+  const st={hl:{stroke:'#A8F0DF',w:2,op:.85,m:'a-hl',dash:null,f:'url(#glow)'},
+            mut:{stroke:'#8EA7A8',w:1.6,op:.75,m:'a-mut',dash:'6 5',f:null},
+            cor:{stroke:'#FF8F7A',w:1.8,op:.75,m:'a-cor',dash:null,f:null},
+            nn:{stroke:'#5CC8BF',w:1.5,op:.7,m:'a-teal',dash:null,f:null}}[kind];
+  const p=el('path',{d,fill:'none',stroke:st.stroke,'stroke-width':st.w,'stroke-opacity':st.op,'marker-end':`url(#${st.m})`,'stroke-linejoin':'round'});
+  if(st.dash)p.setAttribute('stroke-dasharray',st.dash);if(st.f)p.setAttribute('filter',st.f);
+  if(label&&lpos[2]==='v'){const [lx,ly]=lpos;const tw=label.length*5.9+12;
+    const g=el('g',{transform:`rotate(-90 ${lx} ${ly})`});el('rect',{x:lx-tw/2,y:ly-8.5,width:tw,height:17,rx:5,fill:'#071A1D','fill-opacity':.95,stroke:'#1D373A'},g);
+    const t=el('text',{x:lx,y:ly+3.5,'text-anchor':'middle',class:'wl'},g);t.textContent=label;return;}
+  if(label){const [lx,ly,anchor]=lpos;const tw=label.length*5.9+12;
+    const g=el('g',{});el('rect',{x:anchor==='end'?lx-tw:anchor==='middle'?lx-tw/2:lx,y:ly-9,width:tw,height:17,rx:5,fill:'#071A1D','fill-opacity':.92,stroke:'#1D373A'},g);
+    const t=el('text',{x:anchor==='end'?lx-6:anchor==='middle'?lx:lx+6,y:ly+3.5,'text-anchor':anchor||'start',class:'wl'},g);t.textContent=label;}
+}
+function wire(){
+  const g=(id)=>R(id);
+  const z1=g('z1'),z2=g('z2'),z3=g('z3'),z4=g('z4'),z5=g('z5'),z6=g('z6');
+  const gap1=z1.r+20, gap2=z2.r+20, gap3=z3.r, gap4=z4.r;
+  const busY1=z1.b+12,busY2=z1.b+25,busY3=z1.b+38;
+
+  /* zone1 vertical build chain */
+  const ids=['c-data','c-loader','c-train','c-export','c-bundle'];
+  for(let i=0;i<ids.length-1;i++){const a=g(ids[i]),b=g(ids[i+1]);path([[a.cx,a.b],[a.cx,b.t]],'mut');}
+  /* loader -> replay */
+  {const a=g('c-loader'),b=g('c-replay');path([[a.r,a.cy],[gap1,a.cy],[gap1,b.cy],[b.l,b.cy]],'mut','replay_sample.csv',[gap1,(a.cy+b.cy)/2,'v']);}
+  /* replay & recorded bypass -> event */
+  const lane=z2.l+24;
+  {const a=g('c-replay'),pc=g('c-pcap'),ev=g('c-event');const y=(a.b+pc.t)/2;
+   path([[a.l+22,a.b],[a.l+22,y],[lane,y],[lane,ev.t]],'hl');
+   const rc=g('c-recorded');path([[rc.cx,rc.b],[rc.cx,y],[lane+8,y]],'hl');
+   el('text',{x:lane-5,y:(g('c-streams').t+g('c-streams').b)/2,'text-anchor':'middle',class:'wl',transform:`rotate(-90 ${lane-5} ${(g('c-streams').t+g('c-streams').b)/2})`}).textContent='already events, skip flow building';}
+  /* pcap, live -> streams */
+  {const s=g('c-streams');for(const id of ['c-pcap','c-live']){const a=g(id);path([[a.cx,a.b],[a.cx,s.t]],'hl');}}
+  {const s=g('c-streams'),ev=g('c-event');path([[s.cx,s.b],[s.cx,ev.t]],'hl');}
+  /* event -> runner */
+  {const ev=g('c-event'),ru=g('c-runner');path([[ev.r,ev.cy],[gap2,ev.cy],[gap2,ru.cy],[ru.l,ru.cy]],'hl','Events ids-event/1',[gap2,(ev.cy+ru.cy)/2,'v']);}
+  /* runner -> pipe -> base */
+  {const a=g('c-runner'),b=g('c-pipe');path([[a.cx,a.b],[a.cx,b.t]],'hl','batch',[a.cx+6,(a.b+b.t)/2,'start']);}
+  {const a=g('c-pipe'),b=g('c-base');path([[a.cx,a.b],[a.cx,b.t]],'hl');}
+  /* pipe -> preprocess */
+  {const a=g('c-pipe'),b=g('c-pre');const x=gap3+20;path([[a.r,a.cy],[x,a.cy],[x,b.cy],[b.l,b.cy]],'hl');}
+  /* bundle -> loader via bus */
+  {const a=g('c-bundle'),b=g('c-load');const x=gap3+10;path([[a.cx+60,a.b],[a.cx+60,busY1],[x,busY1],[x,b.cy],[b.l,b.cy]],'mut','model bundle: loaded once, parity-checked',[700,busY1,'middle']);}
+  /* range chain */
+  {const c=g('c-cat'),s=g('c-sand'),e=g('c-engine'),h=g('c-hub');
+   path([[c.cx,c.b],[c.cx,e.t]],'cor');path([[s.cx,s.b],[s.cx,e.t]],'cor');path([[e.cx,e.b],[e.cx,h.t]],'cor');
+   const x=gap3+30;const b=g('c-pre');path([[h.r,h.cy-10],[x,h.cy-10],[x,b.cy+18],[b.l,b.cy+18]],'cor','Range events → scoring',[x,(h.cy+b.cy)/2+60,'v']);}
+  /* core chain */
+  const cc=['c-load','c-pre','c-onnx','c-score','c-pred'];
+  for(let i=0;i<cc.length-1;i++){const a=g(cc[i]),b=g(cc[i+1]);path([[a.cx,a.b],[a.cx,b.t]],'hl');}
+  /* pred -> store */
+  {const a=g('c-pred'),b=g('c-store');const x=gap4+16;path([[a.r,a.cy],[x,a.cy],[x,b.cy],[b.l,b.cy]],'hl','events + predictions',[x,(a.cy+b.cy)/2+40,'v']);}
+  /* store -> pages */
+  {const a=g('c-store'),b=g('c-pages');path([[a.cx,a.b],[a.cx,b.t]],'hl','read every 1–2 s',[a.cx+22,(a.b+b.t)/2,'start']);}
+  /* auth -> pages */
+  {const a=g('c-auth'),b=g('c-pages');path([[a.cx,a.t],[a.cx,b.b]],'hl','navigation by role',[a.cx+6,(a.t+b.b)/2,'start']);}
+  /* explain/drift -> pages (on demand) */
+  {const a=g('c-drift'),b=g('c-pages');const x=gap4+28;path([[a.r,a.cy],[x,a.cy],[x,b.cy+120],[b.l,b.cy+120]],'mut','explain / drift on demand',[x,(a.cy+b.cy+120)/2,'v']);}
+  /* hub -> pages */
+  {const h=g('c-hub'),b=g('c-pages');const x=gap4+8;path([[h.cx,h.b],[h.cx,busY2],[x,busY2],[x,b.b-40],[b.l,b.b-40]],'cor','events_since cursor → Range pages',[1620,busY2,'middle']);}
+  /* reports -> pages */
+  {const a=g('c-reports'),b=g('c-pages');const x=gap4+36;path([[a.r,a.cy],[455,a.cy],[455,busY3],[x,busY3],[x,b.cy+60],[b.l,b.cy+60]],'mut','reports → Model page',[1150,busY3,'middle']);}
+  /* export -> reports (metrics) */
+  {const a=g('c-train'),b=g('c-eval');}
+
+  /* ---- NN internal wires ---- */
+  const gr=R(grid.firstChild);
+  lanes.forEach((L,i)=>{
+    const c=R(nodes['conv'+i]),p=R(nodes['pwp'+i]),t=R(nodes['tok'+i]),e=R(nodes['enc'+i]),cf=R(nodes.cfe);
+    const sx=gr.r,sy=gr.cy; path([[sx,sy],[sx+20,sy],[sx+20,c.cy],[c.l,c.cy]],'nn');
+    path([[c.r,c.cy],[p.l,p.cy]],'nn');path([[p.r,p.cy],[t.l,t.cy]],'nn');path([[t.r,t.cy],[e.l,e.cy]],'nn');
+    path([[e.r,e.cy],[cf.l,e.cy]],'nn');
+  });
+  {const cf=R(nodes.cfe),po=R(nodes.pool);path([[cf.cx,cf.b],[cf.cx,po.t]],'nn');
+   const co=R(nodes.concat);path([[po.r,po.cy],[po.r+24,po.cy],[po.r+24,co.cy],[co.l,co.cy]],'nn');
+   const d=R(nodes.drop),li=R(nodes.lin),o=R(nodes.out);
+   path([[co.cx,co.b],[co.cx,d.t]],'nn');path([[d.cx,d.b],[d.cx,li.t]],'nn');path([[li.cx,li.b],[li.cx,o.t]],'nn');}
+}
+document.fonts.ready.then(()=>{wire();document.body.setAttribute('data-ready','1')});
+</script>
+</body>
+</html>

@@ -57,3 +57,11 @@ def test_live_capture_is_disabled_on_the_hosted_copy(monkeypatch):
     assert any(copy.HOSTED_LIVE in i.value for i in at.info)
     start = next(b for b in at.button if b.label == "Start")
     assert start.disabled
+
+
+def test_model_toggle_and_source_change_keep_the_trained_bundle():
+    at = run_page("live", fill=False)
+    at.button_group(key="model_toggle").set_value("full41").run()
+    assert at.session_state["bundle_name"] == "full41-1.0.0"
+    at.button_group(key="source_kind").set_value("pcap").run()
+    assert at.session_state["bundle_name"] == "lite28-1.0.0"

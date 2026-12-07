@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#071A1D;--ink:#E2EEEC;--muted:#8EA7A8;--hair:#1D373A;--teal:#5CC8BF;--hl:#A8F0DF;--coral:#FF8F7A;
+--sans:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"SF Mono",Menlo,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--bg);color:var(--ink);font-family:var(--sans);position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}
+#bg{position:absolute;inset:0;background:
+ radial-gradient(900px 420px at 15% 5%,rgba(92,200,191,.10),transparent 70%),
+ radial-gradient(1100px 420px at 60% 105%,rgba(14,92,97,.22),transparent 70%),
+ linear-gradient(rgba(168,240,223,.04) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(168,240,223,.04) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+#w{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.abs{position:absolute}
+.band{position:absolute;top:150px;height:770px;border-radius:18px;z-index:1}
+.bh{position:absolute;top:166px;z-index:2;text-align:center;font-size:22px;font-weight:650;letter-spacing:-.01em;line-height:1.15}
+.bh small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:4px}
+.box{position:absolute;z-index:4;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.28);padding:8px 12px}
+.box .t{font-size:18px;font-weight:650;letter-spacing:-.005em;line-height:1.2}
+.box .s{font-size:13px;color:#BFD3D1;margin-top:4px;line-height:1.3}
+.tag{font-size:10px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:1px 6px;margin-top:6px;color:var(--coral);background:#3A211D;border:1px solid rgba(255,143,122,.4)}
+.user{position:absolute;z-index:4;width:150px;text-align:center}
+.user .n{font-size:18px;font-weight:600;margin-top:4px;line-height:1.2}
+.dev{position:absolute;z-index:4;width:76px;height:62px;border-radius:10px;background:rgba(15,38,41,.9);border:1px solid #2A4A4D;display:flex;align-items:center;justify-content:center}
+.bar{position:absolute;z-index:2;left:40px;width:1840px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}
+.bar b{font-weight:650}
+.wl{font-size:13px;fill:#9DB6B4;font-family:Inter,sans-serif}
+</style></head><body>
+<div id="bg"></div>
+<svg id="w" width="1920" height="1080"></svg>
+
+<div class="abs" style="left:40px;top:34px;z-index:2">
+  <div style="font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)">Novel-IDS · Conceptual architecture</div>
+  <div style="font-size:38px;font-weight:650;letter-spacing:-.02em;margin-top:6px">IDS-MTran Console</div>
+</div>
+<div class="abs" style="left:1100px;top:58px;z-index:2;display:flex;gap:26px;font-size:14px;color:var(--muted);align-items:center">
+  <span style="display:flex;align-items:center;gap:8px"><svg width="40" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#A8F0DF" stroke-width="2.2"/><path d="M31 1L39 5L31 9Z" fill="#A8F0DF"/></svg>Data flow</span>
+  <span style="display:flex;align-items:center;gap:8px"><svg width="40" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#FF8F7A" stroke-width="2" stroke-dasharray="6 5"/><path d="M31 1L39 5L31 9Z" fill="#FF8F7A"/></svg>Results back to screen</span>
+  <span style="display:flex;align-items:center;gap:8px"><svg width="40" height="10"><line x1="0" y1="5" x2="32" y2="5" stroke="#8EA7A8" stroke-width="2" stroke-dasharray="3 4"/><path d="M31 1L39 5L31 9Z" fill="#8EA7A8"/></svg>Done once, offline</span>
+</div>
+
+<!-- bands -->
+<div class="band" style="left:262px;width:196px;background:rgba(92,200,191,.07);border:1px solid rgba(92,200,191,.18)"></div>
+<div class="band" style="left:478px;width:300px;background:rgba(168,240,223,.06);border:1px solid rgba(168,240,223,.16)"></div>
+<div class="band" style="left:798px;width:316px;background:rgba(230,159,0,.06);border:1px solid rgba(230,159,0,.20)"></div>
+<div class="band" style="left:1134px;width:316px;background:rgba(0,114,178,.10);border:1px solid rgba(70,150,210,.25)"></div>
+<div class="band" style="left:1470px;width:410px;background:rgba(204,121,167,.07);border:1px solid rgba(204,121,167,.22)"></div>
+<div class="bh" style="left:40px;width:200px;color:var(--ink)">Users<small>&nbsp;</small></div>
+<div class="bh" style="left:262px;width:196px;color:#9FE3DB">Access<small>who are you?</small></div>
+<div class="bh" style="left:478px;width:300px;color:#C8F6EA">User Experience<small>web pages</small></div>
+<div class="bh" style="left:798px;width:316px;color:#F2C46B">Services<small>moving the data</small></div>
+<div class="bh" style="left:1134px;width:316px;color:#7FBDF0">Detection Engine<small>the AI</small></div>
+<div class="bh" style="left:1470px;width:410px;color:#E5A9CB">Data &amp; Models<small>stored resources</small></div>
+
+<!-- users -->
+<div id="u1" class="user" style="left:40px;top:262px"><svg id="pi" width="64" height="48" viewBox="0 0 64 48"><g fill="#E2EEEC"><circle cx="32" cy="12" r="9"/><path d="M16 46c0-10 7-17 16-17s16 7 16 17z"/><circle cx="14" cy="17" r="6.5" opacity=".75"/><path d="M2 44c0-8 5-13 12-13 3 0 5 1 7 2-4 3-6 7-6 11z" opacity=".75"/><circle cx="50" cy="17" r="6.5" opacity=".75"/><path d="M62 44c0-8-5-13-12-13-3 0-5 1-7 2 4 3 6 7 6 11z" opacity=".75"/></g></svg><div class="n">Admin</div></div>
+<div id="u2" class="user" style="left:40px;top:432px"></div>
+<div id="u3" class="user" style="left:40px;top:582px"></div>
+<div id="u4" class="user" style="left:40px;top:792px"><svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="#E2EEEC" stroke-width="2.6"><circle cx="32" cy="24" r="18"/><ellipse cx="32" cy="24" rx="8" ry="18"/><path d="M14 24h36M17 14h30M17 34h30"/></svg><div class="n">Network<br>Traffic</div></div>
+
+<!-- devices -->
+<div id="d1" class="dev" style="left:178px;top:268px"></div>
+<div id="d2" class="dev" style="left:178px;top:438px"></div>
+<div id="d3" class="dev" style="left:178px;top:588px"></div>
+<div id="d4" class="dev" style="left:178px;top:808px"></div>
+
+<!-- access -->
+<div id="gate" class="box" style="left:282px;top:258px;width:156px;height:428px;background:rgba(20,70,72,.92);border:1.5px solid rgba(92,200,191,.6)">
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="#5CC8BF"/></svg>
+  <div class="t" style="margin-top:10px">Sign-in<br>&amp; Roles</div>
+  <div class="s" style="margin-top:12px">Password<br>for admin</div>
+  <div class="s" style="margin-top:10px">Codename<br>for red team</div>
+  <div class="s" style="margin-top:10px">Read-only<br>for viewers</div>
+</div>
+
+<!-- UX -->
+<div id="x1" class="box" style="left:500px;top:258px;width:256px;height:84px;background:rgba(18,82,78,.95);border:1.5px solid rgba(168,240,223,.55)"><div class="t">Admin Console</div><div class="s">Live · Alerts · Drift · Model</div></div>
+<div id="x2" class="box" style="left:500px;top:428px;width:256px;height:84px;background:rgba(18,82,78,.95);border:1.5px solid rgba(168,240,223,.55)"><div class="t">Range Console</div><div class="s">Launch attacks · Learn</div></div>
+<div id="x3" class="box" style="left:500px;top:578px;width:256px;height:84px;background:rgba(18,82,78,.95);border:1.5px solid rgba(168,240,223,.55)"><div class="t">Read-only View</div><div class="s">Admin pages, no actions</div></div>
+<div id="x4" class="box" style="left:500px;top:798px;width:256px;height:84px;background:rgba(18,82,78,.95);border:1.5px solid rgba(168,240,223,.55)"><div class="t">Traffic Sources</div><div class="s">Replay · PCAP upload · Live capture</div></div>
+
+<!-- services -->
+<div id="s2" class="box" style="left:826px;top:422px;width:260px;height:96px;background:rgba(92,62,14,.92);border:1.5px solid rgba(242,196,107,.55)"><div class="t">Range Hub</div><div class="s">Creates fake attack records</div><div class="tag">SIMULATED</div></div>
+<div id="s3" class="box" style="left:826px;top:578px;width:260px;height:84px;background:rgba(92,62,14,.92);border:1.5px solid rgba(242,196,107,.55)"><div class="t">Runner</div><div class="s">Queue · batches of 64</div></div>
+<div id="s4" class="box" style="left:826px;top:798px;width:260px;height:84px;background:rgba(92,62,14,.92);border:1.5px solid rgba(242,196,107,.55)"><div class="t">Feature Extraction</div><div class="s">Packets → 41 numbers, IPs hashed</div></div>
+
+<!-- engine -->
+<div id="e1" class="box" style="left:1162px;top:372px;width:260px;height:80px;background:rgba(10,52,84,.95);border:1.5px solid rgba(127,189,240,.55)"><div class="t">Preprocess</div><div class="s">Numbers → 9×9 grid</div></div>
+<div id="e2" class="box" style="left:1162px;top:510px;width:260px;height:104px;background:rgba(10,52,84,.95);border:2px solid rgba(168,240,223,.8);box-shadow:0 0 28px rgba(168,240,223,.18),inset 0 1px 0 rgba(255,255,255,.1)"><div class="t" style="font-size:20px">IDS-MTran Model</div><div class="s">CNN + Transformer (ONNX)</div><div class="s" style="color:#7FBDF0">→ 5 class probabilities</div></div>
+<div id="e3" class="box" style="left:1162px;top:672px;width:260px;height:80px;background:rgba(10,52,84,.95);border:1.5px solid rgba(127,189,240,.55)"><div class="t">Decision</div><div class="s">Alert · Unfamiliar · Explain</div></div>
+
+<!-- data -->
+<div id="r1" class="box" style="left:1545px;top:258px;width:260px;height:84px;background:rgba(80,30,62,.92);border:1.5px solid rgba(229,169,203,.55)"><div class="t">Results Store</div><div class="s">SQLite · newest 20,000</div></div>
+<div id="r2" class="box" style="left:1545px;top:520px;width:260px;height:84px;background:rgba(80,30,62,.92);border:1.5px solid rgba(229,169,203,.55)"><div class="t">Model Bundle</div><div class="s">ONNX model + test reports</div></div>
+<div id="r3" class="box" style="left:1545px;top:672px;width:260px;height:80px;background:rgba(80,30,62,.75);border:1.5px dashed rgba(229,169,203,.5)"><div class="t">Training</div><div class="s">PyTorch, offline</div></div>
+<div id="r4" class="box" style="left:1545px;top:808px;width:260px;height:80px;background:rgba(80,30,62,.75);border:1.5px dashed rgba(229,169,203,.5)"><div class="t">IDS-Synth Dataset</div><div class="s">Simulated office network</div></div>
+
+<!-- bottom bars -->
+<div class="bar" style="top:944px;background:rgba(14,92,97,.55);border:1px solid rgba(92,200,191,.35)"><b>Security &amp; Privacy</b><span style="color:#BFD3D1">· sign-in by role · packet headers only · IP addresses hashed · the Range never sends real traffic</span></div>
+<div class="bar" style="top:1006px;background:rgba(15,38,41,.85);border:1px solid var(--hair)"><b>Built with</b><span style="color:#BFD3D1">· Python · Streamlit · PyTorch → ONNX Runtime · SQLite · Docker</span></div>
+
+<script>
+/* reuse people icon */
+const pi=document.getElementById('pi').outerHTML;
+document.getElementById('u2').innerHTML=pi+'<div class="n">Red Team</div>';
+document.getElementById('u3').innerHTML=pi+'<div class="n">Examiner</div>';
+/* device icons */
+const laptop='<svg width="40" height="34" viewBox="0 0 40 34"><rect x="3" y="2" width="34" height="22" rx="2" fill="#E2EEEC"/><rect x="6" y="5" width="28" height="16" fill="#0F2629"/><circle cx="20" cy="13" r="4.5" fill="none" stroke="#5CC8BF" stroke-width="1.4"/><path d="M15.5 13h9M20 8.5c-2 3-2 6 0 9M20 8.5c2 3 2 6 0 9" stroke="#5CC8BF" stroke-width="1" fill="none"/><path d="M14 30h12M20 24v6" stroke="#E2EEEC" stroke-width="3"/></svg>';
+const phone='<svg width="24" height="38" viewBox="0 0 24 38"><rect x="2" y="1" width="20" height="36" rx="4" fill="#E2EEEC"/><rect x="5" y="5" width="14" height="25" fill="#0F2629"/><circle cx="12" cy="33" r="1.6" fill="#0F2629"/></svg>';
+const router='<svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="#E2EEEC" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="18" width="38" height="12" rx="3" fill="#E2EEEC"/><circle cx="10" cy="24" r="1.8" fill="#0F2629" stroke="none"/><circle cx="16" cy="24" r="1.8" fill="#5CC8BF" stroke="none"/><path d="M30 18V8M22 6a12 12 0 0 1 16 0M25 10a7 7 0 0 1 10 0"/></svg>';
+document.getElementById('d1').innerHTML=laptop;document.getElementById('d2').innerHTML=phone;document.getElementById('d3').innerHTML=laptop;document.getElementById('d4').innerHTML=router;
+
+const NS='http://www.w3.org/2000/svg',W=document.getElementById('w');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||W).appendChild(e);return e}
+const defs=el('defs',{});
+for(const [id,col] of [['h','#A8F0DF'],['c','#FF8F7A'],['m','#8EA7A8'],['w','#C9D9D7']]){const m=el('marker',{id,viewBox:'0 0 10 10',refX:'8.5',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);el('path',{d:'M0 0L10 5L0 10Z',fill:col},m)}
+function R(id){const b=document.getElementById(id).getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2}}
+function P(pts,kind,label,lp,both){
+ const rad=12;let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=1;i<pts.length-1;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];const d1=Math.hypot(x1-x0,y1-y0),d2=Math.hypot(x2-x1,y2-y1);const k=Math.min(rad,d1/2,d2/2);
+  d+=` L${x1-(x1-x0)/d1*k} ${y1-(y1-y0)/d1*k} Q${x1} ${y1} ${x1+(x2-x1)/d2*k} ${y1+(y2-y1)/d2*k}`}
+ const L=pts[pts.length-1];d+=` L${L[0]} ${L[1]}`;
+ const st={h:['#A8F0DF',2.4,null],c:['#FF8F7A',2.2,'7 6'],m:['#8EA7A8',2,'3 5'],w:['#C9D9D7',2,null]}[kind];
+ const p=el('path',{d,fill:'none',stroke:st[0],'stroke-width':st[1],'stroke-opacity':.9,'stroke-linejoin':'round'});
+ if(kind!=='w')p.setAttribute('marker-end',`url(#${kind})`);
+ if(both)p.setAttribute('marker-start',`url(#${kind})`);
+ if(st[2])p.setAttribute('stroke-dasharray',st[2]);
+ if(label){const tw=label.length*6.9+16;const g=el('g',{});el('rect',{x:lp[0]-tw/2,y:lp[1]-11,width:tw,height:22,rx:6,fill:'#071A1D',stroke:'#1D373A'},g);
+  const t=el('text',{x:lp[0],y:lp[1]+4.5,'text-anchor':'middle',class:'wl'},g);t.textContent=label}
+}
+document.fonts.ready.then(()=>{
+ const g=R('gate');
+ /* users -> devices -> gate -> ux */
+ for(const i of [1,2,3]){const u=R('u'+i),dv=R('d'+i),x=R('x'+i);const y=dv.cy;
+   P([[u.cx+34,y],[dv.l,y]],'w');P([[dv.r,y],[g.l,y]],'w');P([[g.r,y],[x.l,y]],'h');}
+ {const u=R('u4'),dv=R('d4'),x=R('x4');const y=dv.cy;P([[u.cx+34,y],[dv.l,y]],'w');P([[dv.r,y],[x.l,y]],'h','packets',[(dv.r+x.l)/2,y-20]);}
+ /* ux -> services */
+ {const a=R('x4'),b=R('s4');P([[a.r,a.cy],[b.l,b.cy]],'h');}
+ {const a=R('x2'),b=R('s2');P([[a.r,a.cy],[b.l,a.cy]],'h','launch',[(a.r+b.l)/2,a.cy-18],true);}
+ /* features -> runner */
+ {const a=R('s4'),b=R('s3');P([[a.cx,a.t],[b.cx,b.b]],'h','events',[a.cx+40,(a.t+b.b)/2]);}
+ /* runner, hub -> preprocess */
+ const e1=R('e1');
+ {const a=R('s3');const x=1124;P([[a.r,a.cy],[x,a.cy],[x,e1.cy+14],[e1.l,e1.cy+14]],'h');}
+ {const a=R('s2');const x=1110;P([[a.r,a.cy-14],[x,a.cy-14],[x,e1.cy-14],[e1.l,e1.cy-14]],'h');}
+ /* engine chain */
+ {const a=R('e1'),b=R('e2'),c=R('e3');P([[a.cx,a.b],[a.cx,b.t]],'h');P([[b.cx,b.b],[b.cx,c.t]],'h');}
+ /* decision -> store */
+ {const a=R('e3'),b=R('r1');const x=1460;P([[a.r,a.cy],[x,a.cy],[x,b.cy],[b.l,b.cy]],'h','save',[x,(a.cy+b.cy)/2+150]);}
+ /* bundle -> model */
+ {const a=R('r2'),b=R('e2');P([[a.l,a.cy],[b.r,a.cy]],'h','load',[1512,a.cy-18]);}
+ /* training chain */
+ {const a=R('r4'),b=R('r3'),c=R('r2');P([[a.cx,a.t],[a.cx,b.b]],'m');P([[b.cx,b.t],[b.cx,c.b]],'m');}
+ /* store -> admin console (results back) */
+ {const a=R('r1'),b=R('x1');P([[a.l,a.cy],[b.r,b.cy]],'c','results & alerts on screen',[960,a.cy-18]);}
+ /* hub results -> range console */
+ document.body.setAttribute('data-ready','1');
+});
+</script></body></html>

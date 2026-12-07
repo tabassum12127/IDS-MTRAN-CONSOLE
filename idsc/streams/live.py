@@ -24,6 +24,8 @@ class TailSource:
         if not self.path.exists():
             return []
         with self.path.open("rb") as f:
+            if self.path.stat().st_size < self.offset:
+                self.offset = 0  # the sensor rotated the file: start the new one from the top
             f.seek(self.offset)
             chunk = f.read()
         end = chunk.rfind(b"\n") + 1  # leave a half-written last line for the next poll

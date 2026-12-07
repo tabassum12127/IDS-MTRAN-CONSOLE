@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--bg:#071A1D;--ink:#E2EEEC;--muted:#8EA7A8;--hair:#1D373A;--teal:#5CC8BF;--teal-soft:#143537;--coral:#FF8F7A;--coral-soft:#3A211D;--hl:#A8F0DF;--bar:#16302F;
+--sans:Inter,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;--mono:"SF Mono",Menlo,"DejaVu Sans Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+#bg{position:absolute;inset:0;background:
+ radial-gradient(900px 420px at 20% 10%,rgba(92,200,191,.11),transparent 70%),
+ radial-gradient(800px 500px at 85% 40%,rgba(168,240,223,.06),transparent 70%),
+ radial-gradient(1100px 420px at 50% 105%,rgba(14,92,97,.25),transparent 70%),
+ linear-gradient(rgba(168,240,223,.045) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(168,240,223,.045) 1px,transparent 1px) 0 0/48px 48px,var(--bg)}
+#dots,#w{position:absolute;left:0;top:0}
+#w{z-index:3;pointer-events:none}
+.abs{position:absolute;z-index:2}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:40px;font-weight:650;letter-spacing:-.02em;margin-top:6px}
+.sub{color:var(--muted);font-size:17px;margin-top:6px}
+.card{position:absolute;z-index:2;background:rgba(15,38,41,.85);border:1px solid var(--hair);border-radius:16px;
+ box-shadow:inset 0 1px 0 rgba(190,255,240,.08),0 10px 30px rgba(0,0,0,.25);padding:20px 20px 18px;display:flex;flex-direction:column}
+.num{position:absolute;top:-15px;left:-15px;width:34px;height:34px;border-radius:17px;background:var(--teal);color:#071A1D;font-weight:700;font-size:17px;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #071A1D,0 0 18px rgba(168,240,223,.55)}
+.card>*{flex-shrink:0}
+.ico{width:52px;height:52px;border-radius:14px;background:var(--teal-soft);border:1px solid rgba(92,200,191,.35);display:flex;align-items:center;justify-content:center}
+.t{font-size:21px;font-weight:650;letter-spacing:-.01em;margin-top:14px}
+.q{color:var(--hl);font-size:14.5px;margin-top:3px;font-style:italic}
+.d{color:#C9D9D7;margin-top:10px}
+ul{list-style:none;margin-top:10px}
+li{position:relative;padding-left:14px;color:#C9D9D7;margin-top:5px;font-size:14.5px}
+li:before{content:"";position:absolute;left:1px;top:9px;width:5px;height:5px;border-radius:3px;background:var(--teal)}
+li b{color:var(--ink);font-weight:600}
+.tech{margin-top:auto;padding-top:12px;border-top:1px solid var(--hair);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.05em;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.sim{color:var(--coral);background:var(--coral-soft);border:1px solid rgba(255,143,122,.35)}
+.cls{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;margin:6px 10px 0 0}
+.cls i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.lane{position:absolute;z-index:2;border:1px dashed rgba(142,167,168,.45);border-radius:18px;background:rgba(15,38,41,.35);padding:16px 18px}
+.lh{font-size:13px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mini{position:absolute;z-index:2;background:rgba(7,26,29,.75);border:1px solid var(--hair);border-radius:12px;padding:12px 14px}
+.mini .h{font-weight:650;font-size:16px}
+.mini .s{color:var(--muted);font-size:13.5px;margin-top:3px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--bar);border:1px solid var(--hair);border-radius:8px;padding:2px 8px;margin:6px 5px 0 0}
+.wl{font-size:13px;fill:var(--muted);font-family:Inter,sans-serif}
+</style></head><body>
+<div id="bg"></div><canvas id="dots" width="1920" height="1080"></canvas><svg id="w" width="1920" height="1080"></svg>
+
+<div class="abs" style="left:56px;top:40px">
+  <div class="kicker">Novel-IDS · High-level architecture</div>
+  <h1>How IDS-MTran Console detects an attack</h1>
+  <div class="sub">Network traffic goes in on the left, and a labelled, explained verdict comes out on the right in under a second.</div>
+</div>
+
+<!-- 1 Sources -->
+<div class="card" id="k1" style="left:56px;top:206px;width:268px;height:478px"><div class="num">1</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></div>
+  <div class="t">Traffic sources</div><div class="q">Where traffic comes from</div>
+  <ul>
+    <li><b>Replay</b>: real labelled test data</li>
+    <li><b>PCAP upload</b>: a saved capture file</li>
+    <li><b>Live capture</b>: the laptop's own network</li>
+    <li><b>Red Team Range</b>: users launch fake attacks <span class="tag sim">SIMULATED</span></li>
+  </ul>
+  <div class="tech">idsc/streams · idsc/range</div>
+</div>
+
+<!-- 2 Features -->
+<div class="card" id="k2" style="left:364px;top:206px;width:268px;height:478px"><div class="num">2</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg></div>
+  <div class="t">Feature extraction</div><div class="q">Turn packets into numbers</div>
+  <ul>
+    <li>Packets are grouped into <b>connections</b></li>
+    <li>Each connection becomes <b>41 numbers</b>: duration, bytes, flags, how many recent connections…</li>
+    <li>IP addresses are <b>hashed</b> for privacy</li>
+  </ul>
+  <div class="tech">flows · windows · features · privacy</div>
+</div>
+
+<!-- 3 Model -->
+<div class="card" id="k3" style="left:672px;top:206px;width:330px;height:478px;border-color:rgba(168,240,223,.5)"><div class="num">3</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8F0DF" stroke-width="1.6"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6l3 3M7 12l3-3M7 12l3 3M7 18l3-3M14 9l3 3M14 15l3-3"/></svg></div>
+  <div class="t">IDS-MTran model</div><div class="q">The AI that classifies each connection</div>
+  <div id="mflow" style="margin-top:12px;display:flex;flex-direction:column;gap:7px"></div>
+  <div class="tech">ONNX Runtime · ~108k parameters</div>
+</div>
+
+<!-- 4 Decision -->
+<div class="card" id="k4" style="left:1042px;top:206px;width:268px;height:478px"><div class="num">4</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+  <div class="t">Decision</div><div class="q">Is it an attack, and why?</div>
+  <div>
+    <span class="cls"><i style="background:#7A8F92"></i>normal</span><span class="cls"><i style="background:#D55E00"></i>dos</span><span class="cls"><i style="background:#E69F00"></i>probe</span><span class="cls"><i style="background:#0072B2"></i>r2l</span><span class="cls"><i style="background:#CC79A7"></i>u2r</span>
+  </div>
+  <ul>
+    <li><b style="color:var(--coral)">Alert</b> if attack score ≥ 0.5</li>
+    <li><b>Unfamiliar</b> flag when the model is unsure</li>
+    <li><b>Explanation</b>: which features drove the verdict</li>
+  </ul>
+  <div class="tech">scoring · novelty · explain</div>
+</div>
+
+<!-- 5 Store -->
+<div class="card" id="k5" style="left:1350px;top:206px;width:220px;height:478px"><div class="num">5</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></div>
+  <div class="t">Results store</div><div class="q">Remember every verdict</div>
+  <ul>
+    <li>Saves each event and its prediction</li>
+    <li>Newest <b>20,000</b> kept</li>
+    <li>Each visitor sees only their own data</li>
+  </ul>
+  <div class="tech">SQLite</div>
+</div>
+
+<!-- 6 Dashboard -->
+<div class="card" id="k6" style="left:1610px;top:206px;width:254px;height:478px"><div class="num">6</div>
+  <div class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5CC8BF" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M6 12l3-3 3 2 5-4"/></svg></div>
+  <div class="t">Web dashboard</div><div class="q">What the user sees</div>
+  <ul>
+    <li><b>Live</b>: traffic as it happens</li>
+    <li><b>Alerts</b>: review and confirm</li>
+    <li><b>Drift</b>: can we still trust it?</li>
+    <li><b>Model</b>: accuracy report</li>
+    <li><b>Range</b>: attack game</li>
+  </ul>
+  <div class="tech">Streamlit</div>
+</div>
+
+<!-- Training lane -->
+<div class="lane" id="train" style="left:56px;top:762px;width:946px;height:200px">
+  <div class="lh">Done once, offline: training the model</div>
+</div>
+<div class="mini" id="t1" style="left:84px;top:810px;width:270px;height:124px"><div class="h">IDS-Synth dataset</div><div class="s">Simulated 24-hour office network, 5 traffic classes, 41% attacks</div></div>
+<div class="mini" id="t2" style="left:404px;top:810px;width:260px;height:124px"><div class="h">Train IDS-MTran</div><div class="s">PyTorch, 5 seeds, early stopping on validation score</div></div>
+<div class="mini" id="t3" style="left:714px;top:810px;width:262px;height:124px"><div class="h">Export model bundle</div><div class="s">ONNX file + settings, checked to match PyTorch exactly</div></div>
+
+<!-- Users -->
+<div class="lane" id="users" style="left:1042px;top:762px;width:822px;height:200px">
+  <div class="lh">Who uses it (sign-in by role)</div>
+</div>
+<div class="mini" id="u1" style="left:1070px;top:810px;width:240px;height:124px"><div class="h">Admin</div><div class="s">Runs the console, reviews alerts, controls the Range</div></div>
+<div class="mini" id="u2" style="left:1338px;top:810px;width:240px;height:124px"><div class="h">Red team</div><div class="s">Joins with a codename and launches simulated attacks</div></div>
+<div class="mini" id="u3" style="left:1606px;top:810px;width:232px;height:124px"><div class="h">Viewer</div><div class="s">Examiners: sees the admin pages, read only</div></div>
+
+<!-- footer -->
+<div class="abs" style="left:56px;top:1002px;width:1808px;display:flex;gap:28px;align-items:center;color:var(--muted);font-size:15px">
+  <span><b style="color:var(--ink)">Result on test data:</b> 91.7% accuracy (full41 model)</span>
+  <span style="width:1px;height:18px;background:var(--hair)"></span>
+  <span><b style="color:var(--ink)">Privacy:</b> headers only, IPs hashed</span>
+  <span style="width:1px;height:18px;background:var(--hair)"></span>
+  <span><b style="color:var(--ink)">Safety:</b> the Range never sends real traffic anywhere</span>
+</div>
+
+<script>
+(function(){const c=document.getElementById('dots').getContext('2d');let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
+const cols=['#5CC8BF','#5CC8BF','#A8F0DF','#7A8F92','#E69F00','#D55E00','#0072B2','#CC79A7'];
+for(let i=0;i<90;i++){const x=r()*1920,y=r()*1080,col=cols[Math.floor(r()*cols.length)],rad=1+r()*1.5;
+const g=c.createRadialGradient(x,y,0,x,y,rad*6);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');c.fillStyle=g;c.beginPath();c.arc(x,y,rad*6,0,7);c.fill();
+c.fillStyle=col+'aa';c.beginPath();c.arc(x,y,rad,0,7);c.fill();}})();
+
+/* model mini flow */
+const steps=[['41 numbers','arranged as a 9×9 grid'],['3 CNN branches','look at fine, mid and wide patterns'],['Transformers','relate the patterns to each other'],['5 probabilities','one per traffic class']];
+document.getElementById('mflow').innerHTML=steps.map((s,i)=>`
+ <div style="display:flex;align-items:center;gap:10px;background:rgba(7,26,29,.6);border:1px solid #1D373A;border-radius:10px;padding:7px 10px">
+  <span style="flex:0 0 20px;height:20px;border-radius:6px;background:#143537;color:#A8F0DF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">${String.fromCharCode(97+i)}</span>
+  <div><div style="font-weight:600;font-size:14.5px">${s[0]}</div><div style="color:#8EA7A8;font-size:13px">${s[1]}</div></div></div>
+ ${i<3?'<div style="text-align:center;color:#5CC8BF;line-height:4px;font-size:12px">▼</div>':''}`).join('');
+
+const NS='http://www.w3.org/2000/svg',W=document.getElementById('w');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||W).appendChild(e);return e}
+const defs=el('defs',{});
+for(const [id,col] of [['h','#A8F0DF'],['m','#8EA7A8']]){const m=el('marker',{id,viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto'},defs);el('path',{d:'M0 0L10 5L0 10Z',fill:col},m)}
+const f=el('filter',{id:'g',filterUnits:'userSpaceOnUse',x:0,y:0,width:1920,height:1080},defs);el('feGaussianBlur',{stdDeviation:'3',result:'b'},f);const mg=el('feMerge',{},f);el('feMergeNode',{in:'b'},mg);el('feMergeNode',{in:'SourceGraphic'},mg);
+function R(id){const b=document.getElementById(id).getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,cx:(b.left+b.right)/2,cy:(b.top+b.bottom)/2}}
+function line(pts,kind,label,lp){let d='M'+pts.map(p=>p.join(' ')).join(' L');
+ const p=el('path',{d,fill:'none',stroke:kind==='h'?'#A8F0DF':'#8EA7A8','stroke-width':kind==='h'?2.6:2,'stroke-opacity':.9,'marker-end':`url(#${kind})`,'stroke-linejoin':'round'});
+ if(kind==='h')p.setAttribute('filter','url(#g)');else p.setAttribute('stroke-dasharray','7 6');
+ if(label){const tw=label.length*7+16;const g=el('g',{});el('rect',{x:lp[0]-tw/2,y:lp[1]-11,width:tw,height:22,rx:6,fill:'#071A1D',stroke:'#1D373A'},g);const t=el('text',{x:lp[0],y:lp[1]+4.5,'text-anchor':'middle',class:'wl'},g);t.textContent=label}}
+document.fonts.ready.then(()=>{
+ const ids=['k1','k2','k3','k4','k5','k6'];
+ for(let i=0;i<5;i++){const a=R(ids[i]),b=R(ids[i+1]);const y=a.t+150;line([[a.r+2,y],[b.l-4,y]],'h')}
+ const t1=R('t1'),t2=R('t2'),t3=R('t3');line([[t1.r+2,t1.cy],[t2.l-4,t2.cy]],'m');line([[t2.r+2,t2.cy],[t3.l-4,t3.cy]],'m');
+ const k3=R('k3');line([[t3.cx,t3.t-2],[t3.cx,k3.b+4]],'m','trained model',[t3.cx,(t3.t+k3.b)/2+2]);
+ const k6=R('k6'),u3=R('u3'),u1=R('u1'),u2=R('u2');
+ line([[u3.cx,u3.t-2],[u3.cx,k6.b+4]],'m','sign in',[u3.cx,(u3.t+k6.b)/2+2]);
+ document.body.setAttribute('data-ready','1');
+});
+</script></body></html>

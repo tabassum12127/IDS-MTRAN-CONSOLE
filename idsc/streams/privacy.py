@@ -17,8 +17,9 @@ def load_key(path: Path = DEFAULT_KEY_PATH) -> bytes:
         return bytes.fromhex(path.read_text().strip())
     key = secrets.token_bytes(32)
     try:
-        path.write_text(key.hex())
-        os.chmod(path, 0o600)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)  # never readable by others
+        with os.fdopen(fd, "w") as f:
+            f.write(key.hex())
     except OSError:
         pass  # read-only host: the key lives for this process only, which is still private
     return key

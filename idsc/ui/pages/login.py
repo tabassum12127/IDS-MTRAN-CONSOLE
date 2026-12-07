@@ -17,7 +17,7 @@ To create one, run this in the project folder and follow the prompts:
     python -m idsc.auth.hash --username admin
 
 Paste the two lines it prints into `.streamlit/secrets.toml` (on Streamlit Community Cloud:
-Settings, then Secrets) and reload. HOW_TO_SETUP.md explains each step."""
+Settings, then Secrets) and reload. SETUP.md explains each step."""
 
 
 def _password_form(role: str, accounts: dict[str, str]) -> None:

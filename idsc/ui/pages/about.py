@@ -188,11 +188,11 @@ def render() -> None:
     components.card(
         "Team",
         '<table class="idsc-table"><tr><th>Role</th><th>Owns</th><th>Name</th></tr>'
-        "<tr><td>A</td><td>Evaluation, baselines and the Range report</td><td>[name]</td></tr>"
+        "<tr><td>A</td><td>Evaluation, baselines, the Range report and the live shift check</td><td>[name]</td></tr>"
         "<tr><td>B (lead)</td><td>Model, search, ablations and bundles</td><td>[name]</td></tr>"
-        "<tr><td>C</td><td>Range engine and catalogue, streams</td><td>[name]</td></tr>"
-        "<tr><td>D</td><td>Sign-in, hub, deployment and security tests</td><td>[name]</td></tr>"
-        "<tr><td>E</td><td>Viewport, pages and About</td><td>[name]</td></tr></table>",
+        "<tr><td>C</td><td>Range engine and catalogue, streams and the live sensor</td><td>[name]</td></tr>"
+        "<tr><td>D</td><td>Sign-in, hub, deployment, launchers, doctor, share pack and security tests</td><td>[name]</td></tr>"
+        "<tr><td>E</td><td>Viewport, pages, the My laptop panel and About</td><td>[name]</td></tr></table>",
     )
     refs = "".join(f"<li>{components.esc(r)}</li>" for r in REFERENCES)
     components.card("References", f"<ol>{refs}</ol>")

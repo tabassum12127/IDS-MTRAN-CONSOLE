@@ -12,7 +12,7 @@ ALLOWED = {
     "idsc.range": {"idsc.core.schema"},
     "idsc.data": {"idsc.core.schema"},
     "idsc.streams": {"idsc.core.schema"},
-    "idsc.capture": {"idsc.core", "idsc.streams"},
+    "idsc.capture": {"idsc.core.schema", "idsc.streams"},
     "idsc.store": {"idsc.core", "idsc.data", "idsc.streams"},
     "idsc.service": {
         "idsc.core",
@@ -22,6 +22,7 @@ ALLOWED = {
         "idsc.range",
         "idsc.auth",
     },
+    "idsc.doctor": {"idsc.core"},  # runs the sensor as a program, never imports it
     "idsc.ui": {"idsc.core", "idsc.service", "idsc.store", "idsc.auth"},
     "training": {"idsc.core", "idsc.data", "evaluation.metrics"},
     "evaluation": {
@@ -89,3 +90,6 @@ def test_rule_rejects_upward_imports():
     assert not allowed("idsc.range", "idsc.streams.windows")
     assert not allowed("idsc.auth", "idsc.core.schema")
     assert not allowed("idsc.ui", "idsc.range.engine")
+    assert not allowed("idsc.capture", "idsc.core.bundle")
+    assert not allowed("idsc.core", "idsc.capture.sensor")
+    assert not allowed("idsc.range", "idsc.capture.cmd")

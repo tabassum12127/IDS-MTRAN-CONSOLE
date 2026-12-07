@@ -19,6 +19,10 @@ from idsc.auth.roles import ADMIN, VIEWER, Actor, current
 from idsc.auth.throttle import RateCap, Throttle
 from idsc.core.bundle import list_bundles, load_bundle
 from idsc.service.range_hub import RangeHub
+from idsc.service.settings import Settings
+from idsc.ui import copy
+
+LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
 
 def _secret(key: str, default: Any) -> Any:
@@ -83,6 +87,28 @@ def read_only() -> bool:
 
 def staff(a: Actor | None) -> bool:
     return a is not None and a.role in (ADMIN, VIEWER)
+
+
+def server_address() -> str:
+    """Return the address the Streamlit server listens on; empty means every network."""
+    return str(st.get_option("server.address") or "")
+
+
+def live_capture_block(settings: Settings, a: Actor | None) -> str | None:
+    """Return why the My laptop source is unavailable here, or None if it may be used.
+
+    It needs all four: not hosted, the admin role, IDSC_LOCAL_CAPTURE=1 and a loopback
+    server address, so only someone at this computer can see its traffic (docs/adr/0016).
+    """
+    if settings.hosted:
+        return copy.HOSTED_LIVE
+    if a is None or a.role != ADMIN:
+        return copy.LIVE_ADMIN_ONLY
+    if not settings.local_capture:
+        return copy.LIVE_OFF
+    if server_address() not in LOOPBACK:
+        return copy.LIVE_NOT_LOOPBACK
+    return None
 
 
 def preferred_bundle(paths: dict[str, Path], prefix: str) -> str | None:

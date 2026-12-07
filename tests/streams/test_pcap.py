@@ -14,12 +14,12 @@ def test_benign_capture_becomes_three_connections():
     events, summary = pcap_to_events(benign_pcap(), KEY, VOCAB, "fixture.pcap")
     assert summary.packets == 12 and not summary.truncated
     by_service = {e.features["service"]: e for e in events}
-    assert set(by_service) == {"http", "domain_u", "other"}
+    assert set(by_service) == {"http", "domain_u", "private"}
     http = by_service["http"].features
     assert (http["flag"], http["protocol_type"]) == ("SF", "tcp")
     assert http["src_bytes"] == 38 and http["dst_bytes"] == 40
     assert by_service["domain_u"].features["flag"] == "SF"
-    assert by_service["other"].features["flag"] == "REJ"
+    assert by_service["private"].features["flag"] == "REJ"
     for e in events:
         assert set(e.features) == set(FEATURE_SETS["live28"])
 

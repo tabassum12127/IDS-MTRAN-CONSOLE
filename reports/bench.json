@@ -19,5 +19,27 @@
  "memory_method": "peak resident memory of one process that ran the benchmark and rendered every page with Streamlit AppTest",
  "machine": "Darwin arm64, Python 3.12.16",
  "generated_at": "2026-11-30T23:05:17Z",
- "memory_met": true
+ "memory_met": true,
+ "capture": {
+  "packets": 200002,
+  "events": 21569,
+  "seconds": 3.5254684170067776,
+  "packets_per_second": 56730.61742240974,
+  "packets_per_second_target": 10000,
+  "close_to_line_lag_s": {
+   "p50": 0.0012234794994583353,
+   "p99": 0.0033237059887324004,
+   "max": 0.0089799170018523
+  },
+  "lag_target_s": 1.0,
+  "reorder_hold_s": {
+   "p50": 29.949999809265137,
+   "p95": 30.249000072479248,
+   "max": 30.999000072479248
+  },
+  "reorder_hold_note": "capture time a finished flow waited for an earlier flow that was still open; at most the 30 s idle timeout",
+  "met": true,
+  "machine": "Darwin arm64, Python 3.12.16",
+  "generated_at": "2026-12-07T11:45:47Z"
+ }
 }

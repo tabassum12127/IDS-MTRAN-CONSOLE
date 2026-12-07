@@ -1,0 +1,4 @@
+# Launchers: shell scripts need LF, Windows batch files need CRLF.
+*.sh text eol=lf
+*.command text eol=lf
+*.bat text eol=crlf

@@ -109,7 +109,7 @@ def render() -> None:
     components.about_page("range_control")
     if not hub.admin_configured:
         components.banner(
-            "No admin account is configured, so the Range stays closed. See HOW_TO_SETUP.md."
+            "No admin account is configured, so the Range stays closed. See SETUP.md."
         )
 
     @st.fragment(run_every=2.0)

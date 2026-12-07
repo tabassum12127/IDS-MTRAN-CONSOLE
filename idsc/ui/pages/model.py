@@ -143,7 +143,32 @@ def render() -> None:
     if table:
         st.markdown("#### Against baselines")
         st.html(table)
+    _live_check()
     render_extra(bundle)
+
+
+def _live_check() -> None:
+    """Live traffic check: shift of a real recording against training, never accuracy."""
+    st.markdown("#### Live traffic check")
+    path = REPORTS / "live_shift.json"
+    if not path.exists():
+        st.caption(
+            "No real recording has been measured yet. Record one with the live sensor into "
+            "sample_data/recorded_session.jsonl, then run python -m evaluation.live_shift."
+        )
+        return
+    r = json.loads(path.read_text())
+    top = sorted(r["psi_training"].items(), key=lambda kv: -kv[1])[:5]
+    psi = ", ".join(f"{components.esc(k)} {v:.2f}" for k, v in top)
+    services = ", ".join(f"{components.esc(k)} {v:.0%}" for k, v in r["top_services"].items())
+    components.card(
+        f"Recorded session, {r['events']:,} connections, scored by {components.esc(r['bundle'])}",
+        f"<p><b>{components.esc(r['caveat'])}</b></p>"
+        f"<p>Largest PSI against the training data: {psi}. Above 0.25 is a major change.</p>"
+        f"<p>Flagged unfamiliar: {r['share_unfamiliar']:.1%}. At or above the default alert "
+        f"threshold of {r['default_threshold']:.2f}: {r['share_above_default_threshold']:.1%}. "
+        f"Service other: {r['share_other_service']:.1%}. Top services: {services}.</p>",
+    )
 
 
 def _seed_spread(feature_set: str) -> str | None:

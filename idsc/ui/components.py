@@ -24,9 +24,10 @@ def esc(value: Any) -> str:
     return html.escape(str(value))
 
 
-def pill(cls: str) -> str:
+def pill(cls: str, hint: str = "") -> str:
     """Return a class label with its colour swatch; colour never appears without the name."""
-    return f'<span class="idsc-pill" style="--c:{CLASS_COLOURS.get(cls, "#888")}">{esc(cls)}</span>'
+    lead = f"<small>{esc(hint)}</small> " if hint else ""
+    return f'<span class="idsc-pill" style="--c:{CLASS_COLOURS.get(cls, "#888")}">{lead}{esc(cls)}</span>'
 
 
 def empty(title_and_text: tuple[str, str]) -> None:
@@ -133,10 +134,13 @@ def feed(rows: list[dict[str, Any]], threshold: float) -> None:
             mark = "✓" if ok else "✗"
             truth = f'<span class="idsc-truth {"ok" if ok else "miss"}" title="True label">{mark} {esc(r["label"])}</span>'
         score = r["attack_score"]
-        tag = '<span class="idsc-tag">unfamiliar</span>' if r["unfamiliar"] else "<span></span>"
+        live = r["source_kind"] == "live"  # real traffic: a hint, never a finding
+        word = copy.LIVE_UNUSUAL if live else "unfamiliar"
+        tag = f'<span class="idsc-tag">{word}</span>' if r["unfamiliar"] else "<span></span>"
+        hint = copy.LIVE_HINT if live else ""
         items.append(
             f'<li data-fx-row="{r["seq"]}"{" data-fx-alert" if r["alert"] else ""}>'
-            f'<time>{esc(r["ts"][11:19])}</time><span class="idsc-badge">{badge}</span>{pill(r["pred"])}'
+            f'<time>{esc(r["ts"][11:19])}</time><span class="idsc-badge">{badge}</span>{pill(r["pred"], hint)}'
             f'<span class="idsc-bar" aria-hidden="true"><i class="{"hot" if score >= threshold else ""}" style="width:{score * 100:.0f}%"></i></span>'
             f'<span class="idsc-score">{score:.2f}</span>{tag}{truth}</li>'
         )

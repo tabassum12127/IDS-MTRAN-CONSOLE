@@ -18,17 +18,23 @@ def iso(ts: float) -> str:
 def flows_to_events(
     flows: list[Flow],
     engine: WindowEngine,
-    key: bytes,
-    service_vocab: list[str],
+    key: bytes | None,
+    service_vocab: list[str] | set[str],
     source_kind: str,
     source_id: str,
+    floor: float = float("-inf"),
 ) -> list[Event]:
-    """Turn flows into live28 events in start-time order, hashing every address."""
+    """Turn flows into live28 events in start-time order, hashing every address.
+
+    key None means the addresses were already hashed by the caller (the live sensor).
+    floor is the latest start the window engine has seen: a flow that started earlier enters
+    the windows at floor, so the engine never goes back in time (docs/adr/0015).
+    """
     out = []
     for f in sorted(flows, key=lambda f: f.start):
         service = f.service if f.service in service_vocab else "other"
         flag = f.flag()
-        window = engine.add(Conn(f.start, f.dst, service, flag, f.sport, f.src))
+        window = engine.add(Conn(max(f.start, floor), f.dst, service, flag, f.sport, f.src))
         features = {
             "duration": int(f.last - f.start),
             "protocol_type": f.proto,
@@ -48,8 +54,8 @@ def flows_to_events(
                 ts_start=iso(f.start),
                 feature_set="live28",
                 features=features,
-                src=hash_address(f.src, key),
-                dst=hash_address(f.dst, key),
+                src=hash_address(f.src, key) if key else f.src,
+                dst=hash_address(f.dst, key) if key else f.dst,
                 src_port=f.sport,
                 dst_port=f.dport,
             )

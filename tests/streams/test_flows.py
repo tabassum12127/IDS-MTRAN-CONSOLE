@@ -91,6 +91,37 @@ def test_idle_flows_expire():
 def test_services_from_port_table():
     assert service_for("tcp", 80, -1) == "http"
     assert service_for("udp", 53, -1) == "domain_u"
-    assert service_for("tcp", 50000, -1) == "other"
-    assert service_for("tcp", 999, -1) == "private"
+    assert service_for("tcp", 50000, -1) == "private"  # the generator's rule for high ports
+    assert service_for("tcp", 999, -1) == "other"
+    assert service_for("udp", 443, -1) == "other"  # QUIC is not http_443
+    assert service_for("tcp", 1521, -1) == "sql_net"
     assert service_for("icmp", 0, 8) == "eco_i"
+    assert service_for("icmp", 0, 0) == "ecr_i"
+    assert service_for("icmp", 0, 3) == "eco_i"  # the generator folds every other type here
+
+
+def test_port_table_names_are_in_the_trained_vocabulary():
+    import json
+    from pathlib import Path
+
+    from idsc.streams.flows import ALL_SERVICES
+
+    root = Path(__file__).resolve().parents[2] / "models"
+    for pre in root.glob("*/preprocess.json"):
+        if json.loads((pre.parent / "model_card.json").read_text()).get("demo"):
+            continue  # demo bundles use a random NSL-KDD style vocabulary
+        vocab = json.loads(pre.read_text())["categorical"].get("service")
+        if vocab:
+            assert ALL_SERVICES <= set(vocab), pre
+
+
+def test_long_flows_split_every_active_period_and_keep_the_handshake():
+    table = FlowTable(30, 30, active_s=120)
+    out = table.add(pkt(0, True, syn=True))
+    out += table.add(pkt(0.1, False, syn=True, ack=True))
+    for t in range(10, 250, 10):
+        out += table.add(pkt(t, True, size=1))
+    out += table.add(pkt(250, True, fin=True)) + table.add(pkt(250.1, False, fin=True))
+    assert [f.flag() for f in out] == ["S1", "S1", "SF"]
+    assert [f.start for f in out] == [0, 120, 240]
+    assert sum(f.src_bytes for f in out) == 24

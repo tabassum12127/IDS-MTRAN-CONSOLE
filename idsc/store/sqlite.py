@@ -138,6 +138,14 @@ class Store:
             )
         return out.getvalue()
 
+    def live_lanes(self, n: int = 2000) -> list[dict[str, Any]]:
+        """Return destination hash, service, alert and unfamiliar for the newest n live events."""
+        return self._query(
+            "SELECT dst, json_extract(features, '$.service') AS service, alert, unfamiliar"
+            " FROM events WHERE source_kind = 'live' ORDER BY seq DESC LIMIT ?",
+            (n,),
+        )
+
     def recent_features(self, n: int = 2000) -> list[dict[str, Any]]:
         """Return the feature dictionaries of the newest n events."""
         rows = self._query("SELECT features FROM events ORDER BY seq DESC LIMIT ?", (n,))

@@ -5,20 +5,79 @@ SOURCES = {
     "replay": "Replay",
     "pcap": "PCAP upload",
     "recorded": "Recorded session",
-    "live": "Live capture",
+    "live": "My laptop",
 }
 SOURCE_HELP = {
     "replay": "Labelled IDS-Synth rows from the test split, played at their original pace.",
     "pcap": "A packet capture file. Only headers are read; addresses are hashed.",
     "recorded": "A live capture recorded earlier on the team's own network.",
-    "live": "Events from the capture helper running on this laptop.",
+    "live": "Live capture of this computer's own traffic, read from the sensor on this computer.",
 }
-PERMISSION = "I own this network or have written permission to monitor it"
-HOSTED_LIVE = (
-    "Live capture only works on the demonstration laptop: a hosted copy cannot see your "
-    "network. Choose Recorded session to replay genuine live data captured earlier."
+CONSENT = (
+    "This captures only this computer's own network traffic as connection summaries without "
+    "content. I am allowed to monitor it."
 )
-LIVE_HOWTO = "Start the capture helper in a terminal, then press Start here:"
+HOSTED_LIVE = (
+    "Unavailable here: a hosted copy cannot see your network. Choose Recorded session to "
+    "replay live data captured earlier."
+)
+LIVE_OFF = (
+    "Unavailable: live capture is off. Start the app with tools/start.command (macOS) or "
+    "tools/start.sh, which allow it on this computer only."
+)
+LIVE_NOT_LOOPBACK = (
+    "Unavailable: this app can be reached from other computers, so live capture stays off. "
+    "Start it with the start launcher, which listens on 127.0.0.1 only."
+)
+LIVE_ADMIN_ONLY = "Unavailable: only the admin can use live capture."
+LIVE_STEPS = [
+    "Open a second Terminal window in the project folder.",
+    "Run the capture launcher below. It explains what it does and asks for your Mac password "
+    "once, for tcpdump only.",
+    "Press Start here. Use the computer as usual and watch connections arrive.",
+]
+LIVE_STEPS_BUTTON = [
+    "Press Start. macOS asks for your Mac password in its own window. It applies to tcpdump "
+    "only, and this app never sees it.",
+    "Use the computer as usual and watch connections arrive.",
+    "Press Stop when you are done. Capture ends with it.",
+]
+LIVE_LAUNCHER_NOTE = (
+    "The launcher does the same in a Terminal window and asks for the password there."
+)
+LIVE_DELAY = (
+    "Connections appear when they finish, so the feed runs up to 30 seconds behind. "
+    "Most traffic today is encrypted: the model sees only headers, sizes and timing, never content."
+)
+LIVE_LAUNCHER = "tools/live_capture.command"
+LIVE_PIPELINE = (
+    "sudo tcpdump -i en0 -p -n -U -s 128 -w - 'ip or ip6' | .venv/bin/python -m idsc.capture "
+    "--stdin --iface en0 --out live/events.jsonl"
+)
+LIVE_PIPELINE_NOTE = (
+    "The same thing by hand. en0 is usually Wi-Fi on a Mac; python -m idsc.capture "
+    "--print-command prints the right line for this computer."
+)
+SHIFT = (
+    "This computer's traffic looks different from the simulated training data. Treat alerts "
+    "as hints, not findings."
+)
+# Port-based service names as people say them; labels drop the bracketed part.
+SERVICE_NAMES = {
+    "http_443": "https", "http": "http", "domain_u": "DNS", "ntp_u": "time (NTP)",
+    "private": "high port", "other": "other (often QUIC)", "smtp": "mail", "ssh": "ssh",
+}  # fmt: skip
+LANES_HELP = (
+    "Each lane groups several destinations by their hash, so a lane never means one site. "
+    "Services come from the port. Real addresses and site names are never kept, so they "
+    "cannot be shown. Covers the newest 2,000 connections."
+)
+LIVE_HINT = "looks like"
+LIVE_UNUSUAL = "unusual"
+CLEAR_LIVE = (
+    "Deletes the connection summaries, the sensor status and the hashing key in live/ on this "
+    "computer. Events already shown on this page stay until you sign out. This cannot be undone."
+)
 NO_RECORDING = (
     "No recorded session yet. Record one on your own network (docs/development.md) and "
     "commit it as sample_data/recorded_session.jsonl."
@@ -46,6 +105,8 @@ LIMITS = [
     "Attacks are 41% of IDS-Synth rows against well under 1% on real networks, so these "
     "scores must never be compared with NSL-KDD scores.",
     "Live and PCAP results have no true labels. They are unvalidated and show no accuracy.",
+    "The model learned from simulated traffic. Real traffic is mostly encrypted and different. "
+    "Live alerts are hints.",
     "lite28 cannot see the 13 content features, so it is weaker on r2l and u2r attacks.",
 ]
 DEMO_LIMIT = "This bundle holds demo weights trained on random demo data. Every number on this page is a placeholder."

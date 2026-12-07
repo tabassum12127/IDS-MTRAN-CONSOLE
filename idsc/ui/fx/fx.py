@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import time
 import zlib
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -21,12 +22,15 @@ from idsc.auth.roles import ADMIN, REDTEAM, VIEWER, Actor
 from idsc.core.explain import occlusion, sentence
 from idsc.core.schema import CLASSES
 from idsc.service.range_hub import RANGE_LANES, RangeHub, lane_of
+from idsc.ui import copy
 
 FILES = ("core.js", "grid.js", "viewport.js", "motion.js", "main.js")
 LANES = 12
 READ_LIMIT = 4000
+LANE_WINDOW = 2000  # live lane labels describe the newest 2,000 live connections
 SCOPES = {"live": "live", "range-control": "range", "console": "console"}
-SOURCE_NAMES = {"replay": "Replay", "pcap": "PCAP", "recorded": "Recorded", "live": "Live capture"}
+LIVE_NOTE = "My laptop: UNVALIDATED. Addresses are hashed on this computer; lanes group hashed destinations, labelled with their main service and connection count; What each lane carries, below, has more."
+SOURCE_NAMES = {"replay": "Replay", "pcap": "PCAP", "recorded": "Recorded", "live": "My laptop"}
 
 try:
     _js = "\n".join((Path(__file__).parent / f).read_text() for f in FILES)
@@ -38,6 +42,24 @@ except Exception:  # an older or locked-down Streamlit: the CSS grid stays and t
 def lane(dst: str | None) -> int:
     """Return the destination bucket: the same hashed host always lands in the same lane."""
     return zlib.crc32((dst or "").encode()) % LANES
+
+
+def lane_labels(rows: list[dict[str, Any]]) -> list[str]:
+    """Return live lane labels such as "lane 03 · https · 42": the main service and count.
+
+    Built from hashed destinations and port-based services, so a label never names a host.
+    """
+    counts: list[Counter[str]] = [Counter() for _ in range(LANES)]
+    for r in rows:
+        counts[lane(r["dst"])][r["service"] or "other"] += 1
+    out = []
+    for i, c in enumerate(counts):
+        name = f"lane {i + 1:02d}"
+        if c:
+            top = c.most_common(1)[0][0]
+            name += f" · {copy.SERVICE_NAMES.get(top, top).split(' (')[0]} · {sum(c.values()):,}"
+        out.append(name)
+    return out
 
 
 def payload(rows: list[dict[str, Any]], scope: str, tick_s: float) -> dict[str, Any]:
@@ -80,8 +102,11 @@ def payload(rows: list[dict[str, Any]], scope: str, tick_s: float) -> dict[str, 
             ts[11:19], scen, target, r["event_id"], r.get("label") or "",
         ])  # fmt: skip
     lanes = RANGE_LANES if ranged else [f"lane {i + 1:02d}" for i in range(LANES)]
-    return {"scope": scope, "events": events, "origins": origins, "origin_kinds": kinds,
-            "lanes": lanes, "tick_s": round(tick_s, 3)}  # fmt: skip
+    out = {"scope": scope, "events": events, "origins": origins, "origin_kinds": kinds,
+           "lanes": lanes, "tick_s": round(tick_s, 3)}  # fmt: skip
+    if "live" in kinds:
+        out["note"] = LIVE_NOTE
+    return out
 
 
 def _seconds(ts: str) -> float:
@@ -154,6 +179,10 @@ def mount(page: str, actor: Actor | None, hub: RangeHub) -> None:
         if rows:
             ss.fx_seq = rows[-1]["seq"]
         data = payload(rows, scope, tick) if scope else {"scope": None}
+        if scope == "live" and "store" in ss:
+            live = ss.store.live_lanes(LANE_WINDOW)
+            if live:
+                data["lanes"] = lane_labels(live)
         data["page"] = page
         if ss.get("vp_detail"):
             data["detail"] = ss.pop("vp_detail")

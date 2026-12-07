@@ -22,6 +22,7 @@ from idsc.streams.windows import WindowEngine
 # Link-layer header types (from the pcap format) and how many bytes to skip before IP.
 DLT_NULL, DLT_EN10MB, DLT_RAW, DLT_LOOP, DLT_LINUX_SLL = 0, 1, 101, 108, 113
 _PROTO = {6: "tcp", 17: "udp", 1: "icmp", 58: "icmp"}
+_ICMP6_TYPES = {128: 8, 129: 0}  # echo request and reply in ICMPv6 numbering; others map to -1
 
 
 @dataclass
@@ -89,17 +90,11 @@ def parse_packet(ts: float, buf: bytes, linktype: int) -> Packet | None:
     if proto == "icmp":
         if len(t) < 1:
             return None
+        icmp_type = _ICMP6_TYPES.get(t[0], -1) if proto_num == 58 else t[0]
         return Packet(
-            ts,
-            src,
-            dst,
-            0,
-            0,
-            "icmp",
-            max(payload_len - 8, 0),
-            wrong_fragment=wrong,
-            icmp_type=t[0],
-        )
+            ts, src, dst, 0, 0, "icmp", max(payload_len - 8, 0),
+            wrong_fragment=wrong, icmp_type=icmp_type,
+        )  # fmt: skip
     if len(t) < 8:
         return None
     sport, dport = struct.unpack("!HH", t[:4])

@@ -25,6 +25,7 @@ class Settings:
     live_path: Path
     db: str
     hosted: bool
+    local_capture: bool = False  # IDSC_LOCAL_CAPTURE=1, set by the start launchers only
     queue_max: int = 5000
     batch_max: int = 64
     batch_wait_s: float = 0.1
@@ -46,6 +47,7 @@ class Settings:
             live_path=Path(env("IDSC_LIVE", "live/events.jsonl")),
             db=env("IDSC_DB", ":memory:"),
             hosted=_hosted(),
+            local_capture=env("IDSC_LOCAL_CAPTURE") == "1",
             drift_sustain_min=float(env("IDSC_DRIFT_SUSTAIN_MIN", "30")),
             baseline_min=float(env("IDSC_BASELINE_MIN", "15")),
         )

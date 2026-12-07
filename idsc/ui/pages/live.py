@@ -9,16 +9,16 @@ from idsc.core.schema import IdscError
 from idsc.service import pipeline as sources
 from idsc.service.baseline import BaselineRecorder
 from idsc.service.runner import Runner
-from idsc.ui import access, components, copy
+from idsc.ui import access, components, copy, laptop
 
 SPEEDS = [1, 2, 5, 10, 20, 50, 100]
 
 
 def _pick_bundle(feature_set: str) -> None:
-    """Switch to the newest bundle of a feature set."""
-    names = [n for n in st.session_state.bundle_paths if n.startswith(feature_set)]
-    if names:
-        st.session_state.bundle_name = names[-1]
+    """Switch to a bundle of a feature set, preferring trained bundles to demo ones."""
+    name = access.preferred_bundle(st.session_state.bundle_paths, feature_set)
+    if name:
+        st.session_state.bundle_name = name
 
 
 def _on_model_toggle() -> None:
@@ -116,11 +116,15 @@ def render() -> None:
     )
     st.title("Live")
     components.about_page("live")
+    actor = access.actor()
+    blocked = access.live_capture_block(settings, actor)
+    # Red team never reaches this page; the viewer role never sees the My laptop source.
+    options = [k for k in copy.SOURCES if k != "live" or (actor and actor.role == ADMIN)]
 
     c1, c2, c3 = st.columns([4, 3, 2], vertical_alignment="bottom")
     kind = c1.segmented_control(
         "Source",
-        list(copy.SOURCES),
+        options,
         format_func=copy.SOURCES.get,
         default="replay",
         required=True,
@@ -150,7 +154,7 @@ def render() -> None:
     runner.speed = float(speed)
     st.caption(copy.SOURCE_HELP[kind])
 
-    upload, can_start = None, True
+    upload, can_start, laptop_on = None, True, False
     if kind == "pcap":
         upload = st.file_uploader(
             "Capture file",
@@ -163,16 +167,13 @@ def render() -> None:
         st.info(copy.NO_RECORDING)
         can_start = False
     elif kind == "live":
-        if settings.hosted:
-            st.info(copy.HOSTED_LIVE)
+        if blocked:
+            st.info(blocked)
             can_start = False
         else:
-            st.caption(copy.LIVE_HOWTO)
-            st.code(
-                f"sudo .venv/bin/python -m idsc.capture --iface en0 --seconds 900 --out {settings.live_path} --i-have-permission",
-                language="bash",
-            )
-            can_start = st.checkbox(copy.PERMISSION, key="live_permission", disabled=ro)
+            laptop_on = can_start = st.checkbox(copy.CONSENT, key="live_consent", disabled=ro)
+            if laptop_on:
+                laptop.steps(laptop.one_button())
 
     row = st.container(horizontal=True, vertical_alignment="center")
     if row.button(
@@ -182,13 +183,19 @@ def render() -> None:
         disabled=runner.running or not can_start or ro,
         icon=":material/play_arrow:",
     ):
+        if kind == "live" and laptop.one_button():
+            laptop.start_sensor(settings)  # opens the macOS password window
         _start(runner, kind, upload)
         st.rerun()
     if row.button("Stop", disabled=not runner.running or ro, icon=":material/stop:"):
         runner.stop()
+        laptop.stop_sensor()
         st.rerun()
     with row:
         _settings_drawer(runner, ro)
+    if laptop_on:
+        with row:
+            laptop.clear_button(settings, runner, laptop.connected(settings), ro)
     if runner.error:
         st.error(f"The runner stopped: {runner.error}")
 
@@ -196,6 +203,15 @@ def render() -> None:
 
     @st.fragment(run_every=1.0)
     def live_view() -> None:
+        if laptop_on:
+            c1, c2 = st.columns([3, 2])
+            with c1:
+                laptop.sensor_card(settings)
+            with c2:
+                laptop.baseline_guide(runner, settings, ro)
+            laptop.lane_table(store)
+        if runner.source_name == "live" and laptop.shift_detected(store, runner.pipeline.bundle):
+            laptop.shift_banner()
         latency = runner.median_latency_ms()
         components.kpis([
             ("Events scored", f"{runner.scored:,}", "", False, "tween"),

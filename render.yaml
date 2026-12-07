@@ -1,5 +1,5 @@
 # Render host (free web service, 512 MB). Render reads this file from the repository root
-# when you choose New, Blueprint. See HOW_TO_SETUP.md, step 7.
+# when you choose New, Blueprint. See SETUP.md.
 services:
   - type: web
     name: ids-mtran-console

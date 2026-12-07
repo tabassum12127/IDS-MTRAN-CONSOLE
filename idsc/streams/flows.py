@@ -6,18 +6,27 @@ from dataclasses import dataclass, field
 
 TCP_IDLE_S, OTHER_IDLE_S = 60.0, 10.0
 LINGER_S = 5.0  # late ACKs after a close belong to the old connection, not a new one
+EXPIRE_EVERY_S = 1.0  # idle checks walk every open flow, so run them at most once a second
 
-# Fixed port table. Ports outside it map to "other"; names outside the bundle's vocabulary
-# are mapped to "other" later by the feature engine.
+# Fixed port table, the same as PORT2SVC in the IDS-Synth generator (docs/adr/0015), split by
+# protocol so that UDP 443 (QUIC) is not mistaken for http_443. Unlisted ports follow the
+# generator too: below 1024 "other", from 1024 up "private". Every name is in the bundles'
+# service vocabulary; a name outside it would become "other" in the feature engine.
 SERVICES_TCP = {
-    20: "ftp_data", 21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "domain", 79: "finger",
-    80: "http", 110: "pop_3", 111: "sunrpc", 113: "auth", 119: "nntp", 139: "netbios_ssn",
-    143: "imap4", 179: "bgp", 194: "IRC", 389: "ldap", 443: "http_443", 513: "login",
-    514: "shell", 6000: "X11", 6667: "IRC", 8001: "http_8001",
+    20: "ftp_data", 21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "domain_u", 79: "finger",
+    80: "http", 110: "pop_3", 113: "auth", 139: "netbios_ssn", 143: "imap4", 389: "ldap",
+    443: "http_443", 1521: "sql_net",
 }  # fmt: skip
-SERVICES_UDP = {53: "domain_u", 69: "tftp_u", 123: "ntp_u", 137: "netbios_ns", 138: "netbios_dgm"}
-ICMP_SERVICES = {8: "eco_i", 0: "ecr_i", 13: "tim_i", 3: "urp_i"}
-_PRIVATE_LIMIT = 1024  # KDD calls unlisted well-known ports "private"
+SERVICES_UDP = {53: "domain_u", 123: "ntp_u"}
+ALL_SERVICES = {
+    *SERVICES_TCP.values(),
+    *SERVICES_UDP.values(),
+    "eco_i",
+    "ecr_i",
+    "other",
+    "private",
+}
+_PRIVATE_FROM = 1024
 
 
 @dataclass
@@ -89,25 +98,37 @@ class Flow:
 
 
 def service_for(proto: str, dport: int, icmp_type: int) -> str:
-    """Return the KDD service name for a destination port or ICMP type."""
+    """Return the KDD service name for a destination port or ICMP type, as the generator does."""
     if proto == "icmp":
-        return ICMP_SERVICES.get(icmp_type, "oth_i")
+        return "ecr_i" if icmp_type == 0 else "eco_i"  # the generator knows only these two
     table = SERVICES_TCP if proto == "tcp" else SERVICES_UDP
     if dport in table:
         return table[dport]
-    return "private" if dport < _PRIVATE_LIMIT else "other"
+    return "private" if dport >= _PRIVATE_FROM else "other"
 
 
 class FlowTable:
-    """Track open flows and hand back finished ones in start-time order."""
+    """Track open flows and hand back finished ones.
 
-    def __init__(self) -> None:
+    A flow ends on a clean close or reset, after idle_s seconds without a packet and, if
+    active_s is set, every active_s seconds of a long connection, which then continues as a
+    new record that keeps its handshake state (docs/adr/0015).
+    """
+
+    def __init__(
+        self,
+        idle_tcp_s: float = TCP_IDLE_S,
+        idle_other_s: float = OTHER_IDLE_S,
+        active_s: float | None = None,
+    ) -> None:
         self.flows: dict[tuple, Flow] = {}
         self.closed: dict[tuple, float] = {}
+        self.idle_tcp_s, self.idle_other_s, self.active_s = idle_tcp_s, idle_other_s, active_s
+        self.expired_at = float("-inf")
 
     def add(self, p: Packet) -> list[Flow]:
         """Add one packet; return flows that finished or timed out because of it."""
-        done = self.expire(p.ts)
+        done = self.expire(p.ts) if p.ts - self.expired_at >= EXPIRE_EVERY_S else []
         fwd = (p.proto, p.src, p.sport, p.dst, p.dport)
         rev = (p.proto, p.dst, p.dport, p.src, p.sport)
         flow, outbound = self.flows.get(fwd), True
@@ -119,6 +140,12 @@ class FlowTable:
             flow = Flow(fwd, p.ts, p.ts, p.src, p.dst, p.sport, p.dport, p.proto,
                         service_for(p.proto, p.dport, p.icmp_type))  # fmt: skip
             self.flows[fwd] = flow
+        if self.active_s is not None and p.ts - flow.start >= self.active_s:
+            done.append(flow)
+            flow = self.flows[flow.key] = Flow(
+                flow.key, p.ts, p.ts, flow.src, flow.dst, flow.sport, flow.dport, flow.proto,
+                flow.service, state=flow.state & {"orig_syn", "resp_synack"},
+            )  # fmt: skip
         flow.last = p.ts
         side = "orig" if outbound else "resp"
         if outbound:
@@ -142,10 +169,11 @@ class FlowTable:
 
     def expire(self, now: float) -> list[Flow]:
         """Remove and return flows idle for longer than their protocol's timeout."""
+        self.expired_at = now
         self.closed = {k: t for k, t in self.closed.items() if now - t <= LINGER_S}
         out = []
         for key, f in list(self.flows.items()):
-            if now - f.last > (TCP_IDLE_S if f.proto == "tcp" else OTHER_IDLE_S):
+            if now - f.last > (self.idle_tcp_s if f.proto == "tcp" else self.idle_other_s):
                 out.append(self.flows.pop(key))
         return out
 

@@ -24,7 +24,7 @@ function installViewport(core, grid) {
   root.setAttribute("aria-label", "Stream Viewport");
   root.innerHTML = `
     <div class="vp-bar">
-      <b class="vp-title">Stream</b><span class="vp-state" aria-live="polite"></span>
+      <b class="vp-title">Stream</b><span class="vp-badge" hidden>UNVALIDATED</span><span class="vp-state" aria-live="polite"></span>
       <span class="vp-tools">
         <button type="button" class="vp-btn" data-act="pause" aria-pressed="false">Pause</button>
         <span class="vp-speed" role="group" aria-label="Speed">
@@ -50,7 +50,7 @@ function installViewport(core, grid) {
         <div class="vp-tip" role="tooltip" hidden></div>
         <div class="vp-empty">Waiting for events. Start a source or launch a scenario.</div>
       </div>
-      <details class="vp-legend" open><summary>Legend</summary><div class="vp-legend-body"></div></details>
+      <details class="vp-legend" open><summary>Legend</summary><div class="vp-legend-body"></div><p class="vp-l-note" hidden></p></details>
     </div>
     <div class="vp-card" hidden></div>
     <div class="vp-table" hidden><table><caption>The same events as the viewport, newest first</caption>
@@ -63,6 +63,7 @@ function installViewport(core, grid) {
   const rewind = $(".vp-rewind"), rewindInput = $(".vp-rewind input"), rewindT = $(".vp-rewind-t");
   const legendBody = $(".vp-legend-body"), legend = $(".vp-legend"), empty = $(".vp-empty");
   const bandLabel = $(".vp-bandlabel");
+  const badge = $(".vp-badge"), note = $(".vp-l-note");
 
   // ---------- State ----------
   let scope = null, component = null, raf = 0, last = 0, W = 0, H = 0, dpr = 1, portrait = false;
@@ -185,6 +186,12 @@ function installViewport(core, grid) {
   // ---------- Data in ----------
   function setLanes(names) {
     if (names.join("|") === lanes.join("|")) return;
+    if (names.length === lanes.length) {
+      // Same lanes, new labels (live counts): keep the geometry and the lane heat.
+      lanes = names.slice();
+      [...lanesEl.children].forEach((el, i) => { el.textContent = names[i]; });
+      return;
+    }
     lanes = names.slice();
     laneHeat = new Float32Array(lanes.length); laneHot = new Float32Array(lanes.length);
     lanesEl.replaceChildren(...lanes.map((n) => { const s = doc.createElement("span"); s.textContent = n; return s; }));
@@ -595,6 +602,7 @@ function installViewport(core, grid) {
     origins.clear(); hidden.origin.clear(); lastSeq = -1;
     pinned = null; card.hidden = true; empty.hidden = false;
     tbody.innerHTML = "";
+    note.hidden = true; badge.hidden = true;
     drawSparks();
   }
 
@@ -625,6 +633,7 @@ function installViewport(core, grid) {
       if (d.scope !== undefined && d.scope !== scope) { scope = d.scope; reset(); }
       if (!scope) return;
       if (d.lanes) setLanes(d.lanes);
+      if (d.note) { note.textContent = d.note; note.hidden = false; badge.hidden = false; }
       push(d);
       if (d.detail) showDetail(d.detail);
       adopt();
